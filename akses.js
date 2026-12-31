@@ -1,4 +1,4 @@
-/* akses.js Bagian 1 - Manajemen Pengguna Dinamis, Password Staf (Default 123) & Master Akses Owner */
+/* akses.js Bagian 1 - Layar Login Anti-Reset & Master Akses Owner */
 (function () {
   const LS_USERS = "mitra_users_v1";
   const LS_ROLE = "sg_active_role";
@@ -41,16 +41,14 @@
   };
 
   function renderLoginScreen() {
-    if (getActiveRole()) return;
-    const old = document.getElementById("sgWelcomeOverlay");
-    if (old) old.remove();
+    if (getActiveRole() || document.getElementById("sgWelcomeOverlay")) return;
 
     const cfg = (window.MITRA_CFG && window.MITRA_CFG.get()) || { namaBisnis: "Mitra" };
     const users = getUsers();
 
     const ov = document.createElement("div");
     ov.id = "sgWelcomeOverlay";
-    ov.style.cssText = "position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#0f766e);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;overflow-y:auto;";
+    ov.style.cssText = "position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#0f766e);z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;overflow-y:auto;";
     ov.innerHTML = `
       <div style="background:#fff;border-radius:18px;padding:22px 18px;width:100%;max-width:400px;box-shadow:0 20px 45px rgba(0,0,0,.4);">
         <div style="text-align:center;margin-bottom:14px;">
@@ -65,10 +63,10 @@
 
         <div style="border-top:1px solid #e2e8f0;padding-top:12px;">
           <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px;">Masuk sebagai Pengguna / Staf:</label>
-          <select id="selLoginUser" style="width:100%;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;margin-bottom:8px;">
+          <select id="selLoginUser" style="width:100%;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;margin-bottom:8px;background:#fff;color:#0f172a;">
             ${users.map((u, i) => `<option value="${i}">${u.nama}</option>`).join("")}
           </select>
-          <input type="password" id="inpLoginPass" placeholder="Masukkan password (bawaan: 123)" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;margin-bottom:8px;">
+          <input type="password" id="inpLoginPass" autocomplete="off" placeholder="Masukkan password (bawaan: 123)" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;margin-bottom:8px;background:#fff;color:#0f172a;">
           <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#0f766e;font-weight:600;margin-bottom:10px;cursor:pointer;">
             <input type="checkbox" id="chkOwnerBypass"> Masuk dengan Akses Master Owner (Abaikan Password)
           </label>
@@ -105,7 +103,6 @@
     if (!role) return;
     const isOwner = role === "OWNER" || sessionStorage.getItem(LS_OWNER_MODE) === "1";
 
-    // Tambahkan badge pengguna aktif + tombol Ubah Password / Kelola User di header
     const hdr = document.querySelector("header, .hdr");
     if (hdr && !document.getElementById("badgeRoleMitra")) {
       const box = document.createElement("div");
@@ -119,7 +116,6 @@
       document.getElementById("btnAkunAktif").onclick = bukaMenuAkun;
     }
 
-    // Jika bukan Owner, sembunyikan tab "Pribadi" & tombol pengaturan sensitif
     if (!isOwner) {
       document.querySelectorAll("[data-ent='Pribadi'], option[value='Pribadi']").forEach(el => el.style.display = "none");
       const selEnt = document.getElementById("inpEntitas");
@@ -136,11 +132,10 @@
     if (lama) lama.remove();
     const role = getActiveRole();
     const isOwner = role === "OWNER" || sessionStorage.getItem(LS_OWNER_MODE) === "1";
-    const users = getUsers();
 
     const m = document.createElement("div");
     m.id = "modalAkunMitra";
-    m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,sans-serif;overflow-y:auto;";
+    m.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:100002;display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,sans-serif;overflow-y:auto;";
     m.innerHTML = `
       <div style="background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px;box-shadow:0 20px 40px rgba(0,0,0,.3);">
         <h3 style="margin:0 0 8px;color:#0f766e;font-size:16px;">🔐 Akun Aktif: ${role}</h3>
@@ -235,12 +230,20 @@
   function initAuth() {
     renderLoginScreen();
     terapkanHakAkses();
+    const inp = document.getElementById("inpLoginPass");
+    if (inp) {
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          const btn = document.getElementById("btnLoginStaf");
+          if (btn) btn.click();
+        }
+      });
+    }
   }
 
   setInterval(() => {
-    if (!getActiveRole()) renderLoginScreen();
-    else terapkanHakAkses();
-  }, 600);
+    if (getActiveRole()) terapkanHakAkses();
+  }, 800);
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAuth);
   else initAuth();
