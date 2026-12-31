@@ -1,4 +1,4 @@
-/* akses.js Bagian 1 - Layar Login Anti-Reset & Master Akses Owner */
+/* akses.js Bagian 1 - Layar Sambutan Bisnis Mitra, Login Dinamis & Master Owner */
 (function () {
   const LS_USERS = "mitra_users_v1";
   const LS_ROLE = "sg_active_role";
@@ -43,22 +43,26 @@
   function renderLoginScreen() {
     if (getActiveRole() || document.getElementById("sgWelcomeOverlay")) return;
 
-    const cfg = (window.MITRA_CFG && window.MITRA_CFG.get()) || { namaBisnis: "Mitra" };
+    const cfg = (window.MITRA_CFG && window.MITRA_CFG.get()) || { namaBisnis: "" };
+    const namaUsaha = cfg.namaBisnis || "Mitra";
+    const ini = (window.MITRA_CFG && window.MITRA_CFG.inisial) ? window.MITRA_CFG.inisial(namaUsaha) : "JM";
     const users = getUsers();
 
     const ov = document.createElement("div");
     ov.id = "sgWelcomeOverlay";
     ov.style.cssText = "position:fixed;inset:0;background:linear-gradient(135deg,#0f172a,#0f766e);z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;overflow-y:auto;";
     ov.innerHTML = `
-      <div style="background:#fff;border-radius:18px;padding:22px 18px;width:100%;max-width:400px;box-shadow:0 20px 45px rgba(0,0,0,.4);">
+      <div style="background:#fff;border-radius:20px;padding:22px 18px;width:100%;max-width:410px;box-shadow:0 20px 45px rgba(0,0,0,.4);">
         <div style="text-align:center;margin-bottom:14px;">
-          <div style="width:52px;height:52px;border-radius:50%;background:#0f766e;color:#fff;font-weight:800;font-size:18px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px;">👑</div>
-          <h2 style="margin:0;font-size:17px;color:#0f172a;">Akses Sistem ${cfg.namaBisnis || "Mitra"}</h2>
-          <p style="margin:4px 0 0;font-size:12px;color:#64748b;">Pilih akun masuk di bawah ini</p>
+          <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#0f766e,#0284c7);border:3px solid #f59e0b;color:#fff;font-weight:800;font-size:20px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px;">${ini}</div>
+          <h2 style="margin:0;font-size:17.5px;color:#0f172a;">Selamat Datang di Sistem Terpadu ${namaUsaha}</h2>
+          <p style="margin:6px 0 0;font-size:12px;color:#475569;line-height:1.45;">
+            Aplikasi pencatatan jurnal keuangan harian, stok gudang, dan laporan usaha terintegrasi. Silakan pilih peran masuk Anda untuk menjaga keamanan data usaha dan pribadi.
+          </p>
         </div>
 
         <button type="button" id="btnLoginOwner" style="width:100%;padding:12px;background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:13.5px;cursor:pointer;margin-bottom:14px;">
-          👑 Masuk sebagai OWNER (Tanpa Password)
+          👑 Masuk sebagai OWNER (Akses Penuh Tanpa Password)
         </button>
 
         <div style="border-top:1px solid #e2e8f0;padding-top:12px;">
