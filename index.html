@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1e3a8a" />
-  <title>Jurnal Harian SirGayo</title>
+  <title>Jurnal Harian Mitra</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root { --primary: #1e3a8a; --accent: #f59e0b; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --ok: #15803d; --err: #b91c1c; }
@@ -73,16 +73,16 @@
    <div id="barPilEntitas" style="display:flex;gap:6px;flex-wrap:wrap;">
     <button type="button" class="pil-ent aktif" data-ent="Semua" onclick="pilihEntitasCepat('Semua')">Semua Usaha</button>
     <button type="button" class="pil-ent" data-ent="Pribadi" onclick="pilihEntitasCepat('Pribadi')">Pribadi</button>
-    <button type="button" class="pil-ent" data-ent="SirGayo Coffee" onclick="pilihEntitasCepat('SirGayo Coffee')">SirGayo Coffee</button>
-    <button type="button" class="pil-ent" data-ent="SirGayo Marinasi" onclick="pilihEntitasCepat('SirGayo Marinasi')">SirGayo Marinasi</button>
-    <button type="button" class="pil-ent" data-ent="Deplafon" onclick="pilihEntitasCepat('Deplafon')">Deplafon</button>
-    <button type="button" class="pil-ent" data-ent="DBA" onclick="pilihEntitasCepat('DBA')">DBA</button>
+    <button type="button" class="pil-ent" data-ent="Usaha-1" onclick="pilihEntitasCepat('Usaha-1')">Usaha-1</button>
+    <button type="button" class="pil-ent" data-ent="Usaha-2" onclick="pilihEntitasCepat('Usaha-2')">Usaha-2</button>
+    <button type="button" class="pil-ent" data-ent="Usaha-3" onclick="pilihEntitasCepat('Usaha-3')">Usaha-3</button>
+    <button type="button" class="pil-ent" data-ent="Proyek" onclick="pilihEntitasCepat('Proyek')">Proyek</button>
   </div>
 
   <div id="barPilProyek" style="display:none;margin-top:8px;padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;">
-    <label style="font-size:11px;font-weight:700;color:#1e3a8a;display:block;margin-bottom:4px;">Pilih / Ketik Proyek DBA:</label>
+    <label style="font-size:11px;font-weight:700;color:#1e3a8a;display:block;margin-bottom:4px;">Pilih / Ketik Proyek1:</label>
     <select id="selProyekCepat" onchange="pilihProyekDariList()" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;">
-      <option value="">-- Semua Proyek DBA --</option>
+      <option value="">-- Semua Proyek1 --</option>
     </select>
   </div>
 </div>
@@ -112,10 +112,10 @@
           <label>2. Unit Usaha</label>
           <select id="inpEntitas" onchange="onGantiEntitas()">
             <option value="Pribadi">Pribadi</option>
-            <option value="SirGayo Coffee">SirGayo Coffee</option>
-            <option value="SirGayo Marinasi">SirGayo Marinasi</option>
-            <option value="Deplafon">Deplafon</option>
-            <option value="DBA">DBA</option>
+            <option value="Usaha-1">Usaha-1</option>
+            <option value="Usaha-2">Usaha-2</option>
+            <option value="Usaha-3">Usaha-3</option>
+            <option value="Proyek">Proyek</option>
           </select>
         </div>
       </div>
@@ -267,26 +267,8 @@
     const KAT_OUT = ["Pembelian Bahan Baku", "Kemasan & Ongkir", "Upah & Tenaga Kerja", "Sewa Alat & Operasional", "Listrik, Air & Internet", "Iklan & Komisi Lokapasar", "Peralatan & Aset", "Pengeluaran Pribadi", "Pengeluaran Lainnya"];
     const KAT_TRF = ["Setor Tunai ke Bank", "Tarik Tunai dari Bank", "Pindah Dana Antar Unit"];
 
-    const KAMUS_MENU = [
-      { kode: "AW-H", label: "Arabika Wine Hitam", unit: "SirGayo Coffee", alias: ["wine coffee", "white coffee", "win coffee", "kopi wine", "arabika wine hitam", "aw-h"] },
-      { kode: "AW-S", label: "Arabika Wine Sanger", unit: "SirGayo Coffee", alias: ["sanger wine", "wine sanger", "white sanger", "arabika wine sanger", "aw-s"] },
-      { kode: "AN-H", label: "Arabika Natural Hitam", unit: "SirGayo Coffee", alias: ["arabika natural", "kopi natural", "hitam natural", "an-h"] },
-      { kode: "AN-S", label: "Arabika Natural Sanger", unit: "SirGayo Coffee", alias: ["sanger natural", "sanger arabika", "an-s"] },
-      { kode: "RN-H", label: "Robusta Natural Hitam", unit: "SirGayo Coffee", alias: ["robusta hitam", "kopi robusta", "rn-h"] },
-      { kode: "RN-S", label: "Robusta Natural Sanger", unit: "SirGayo Coffee", alias: ["sanger robusta", "rn-s"] },
-      { kode: "RW-H", label: "Robusta Wine Hitam", unit: "SirGayo Coffee", alias: ["robusta wine", "rw-h"] },
-      { kode: "RW-S", label: "Robusta Wine Sanger", unit: "SirGayo Coffee", alias: ["sanger robusta wine", "rw-s"] },
-      { kode: "AW-H Online", label: "Wine Hitam (Online)", unit: "SirGayo Coffee", alias: ["wine coffee online", "white coffee online", "aw-h online"] },
-      { kode: "AW-S Online", label: "Wine Sanger (Online)", unit: "SirGayo Coffee", alias: ["sanger wine online", "aw-s online"] },
-      { kode: "Arabika Wine 1 Kg", label: "Bubuk Wine 1 Kg", unit: "SirGayo Coffee", alias: ["wine 1 kg", "bubuk wine", "arabika wine 1 kg"] },
-      { kode: "Arabika Natural 1 Kg", label: "Bubuk Natural 1 Kg", unit: "SirGayo Coffee", alias: ["natural 1 kg", "bubuk natural"] },
-      { kode: "Nila Marinasi", label: "Nila Marinasi (500g)", unit: "SirGayo Marinasi", alias: ["nila marinasi", "nila mari nasi", "ikan nila"] },
-      { kode: "Nila Marinasi Online", label: "Nila Marinasi (Online)", unit: "SirGayo Marinasi", alias: ["nila online", "nila shopee", "nila marinasi online"] },
-      { kode: "Lele Marinasi", label: "Lele Marinasi (500g)", unit: "SirGayo Marinasi", alias: ["lele marinasi", "lele mari nasi", "ikan lele"] },
-      { kode: "Lele Marinasi Online", label: "Lele Marinasi (Online)", unit: "SirGayo Marinasi", alias: ["lele online", "lele shopee", "lele marinasi online"] },
-      { kode: "Plafon PVC Standar", label: "Plafon PVC Standar (/m2)", unit: "Deplafon", alias: ["plafon standar", "pvc standar"] },
-      { kode: "Plafon PVC 8 mm", label: "Plafon PVC 8 mm (/m2)", unit: "Deplafon", alias: ["plafon 8 mm", "pvc 8 mm", "plafon tebal"] }
-    ];
+    const KAMUS_MENU = [];
+  
 
     let dbTx = JSON.parse(localStorage.getItem("sg_pribadi_tx") || "[]");
     let masterResep = JSON.parse(localStorage.getItem("sg_pribadi_resep") || "[]");
@@ -324,7 +306,7 @@
 
     function onGantiEntitas() {
       const ent = document.getElementById("inpEntitas").value;
-      document.getElementById("boxSubProyek").style.display = (ent === "Deplafon" || ent === "DBA") ? "block" : "none";
+      document.getElementById("boxSubProyek").style.display = (ent === "Usaha-3" || ent === "Proyek") ? "block" : "none";
       const menuUnit = KAMUS_MENU.filter(m => m.unit === ent);
       const box = document.getElementById("boxMenuCepat");
       const wrap = document.getElementById("wrapMenuCepat");
@@ -698,7 +680,7 @@
   const daftar = dbTx.filter(t => {
     if (ent !== "Semua" && t.entitas !== ent) return false;
     if (bulan && String(t.tanggal || "").slice(0, 7) !== bulan) return false;
-    if (ent === "DBA" && sub) {
+    if (ent === "Proyek" && sub) {
       const ket = String(t.keterangan || "").toLowerCase();
       if (!ket.includes("[" + sub + "]") && !ket.includes(sub)) return false;
     }
@@ -804,18 +786,18 @@ function pilihProyekDariList() {
   sinkronTampilanAtas();
 }
 
-function perbaruiDaftarProyekDBA() {
+function perbaruiDaftarProyekProyek() {
   const sel = document.getElementById("selProyekCepat");
   if (!sel || typeof dbTx === "undefined") return;
   const lama = sel.value;
   const setProyek = new Set();
   dbTx.forEach(t => {
-    if (t.entitas === "DBA") {
+    if (t.entitas === "Proyek") {
       const m = String(t.keterangan || "").match(/^\[([^\]]+)\]/);
       if (m && m[1]) setProyek.add(m[1].trim());
     }
   });
-  sel.innerHTML = '<option value="">-- Semua Proyek DBA --</option>' +
+  sel.innerHTML = '<option value="">-- Semua Proyek Proyek --</option>' +
     Array.from(setProyek).map(p => '<option value="' + p + '">' + p + '</option>').join("");
   if (lama && setProyek.has(lama)) sel.value = lama;
 }
@@ -830,7 +812,7 @@ function hitungRingkasanKas() {
   let saldoLalu = 0;
   if (ent === "Semua") {
     listSA.forEach(sa => { saldoLalu += (Number(sa.Kas_Awal) || 0) + (Number(sa.Bank_Awal) || 0); });
-  } else if (!(ent === "DBA" && sub)) {
+  } else if (!(ent === "Proyek" && sub)) {
     const sa = listSA.find(s => s.Entitas === ent);
     if (sa) saldoLalu += (Number(sa.Kas_Awal) || 0) + (Number(sa.Bank_Awal) || 0);
   }
@@ -839,7 +821,7 @@ function hitungRingkasanKas() {
 
   data.forEach(t => {
     if (ent !== "Semua" && t.entitas !== ent) return;
-    if (ent === "DBA" && sub) {
+    if (ent === "Proyek" && sub) {
       const ket = String(t.keterangan || "").toLowerCase();
       if (!ket.includes("[" + sub + "]") && !ket.includes(sub)) return;
     }
@@ -875,10 +857,10 @@ function sinkronTampilanAtas() {
   });
   const boxProyek = document.getElementById("barPilProyek");
   const boxSub = document.getElementById("boxSubProyek");
-  const isDBA = (ent === "DBA");
-  if (boxProyek) boxProyek.style.display = isDBA ? "block" : "none";
-  if (boxSub) boxSub.style.display = isDBA ? "block" : "none";
-  if (isDBA) perbaruiDaftarProyekDBA();
+  const isProyek = (ent === "Proyek");
+  if (boxProyek) boxProyek.style.display = isProyek ? "block" : "none";
+  if (boxSub) boxSub.style.display = isProyek ? "block" : "none";
+  if (isProyek) perbaruiDaftarProyekProyek();
   hitungRingkasanKas();
   renderRiwayat();
 }
