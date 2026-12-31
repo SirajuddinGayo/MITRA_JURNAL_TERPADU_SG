@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <title>Jurnal Harian SirGayo</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root { --primary: #1e3a8a; --accent: #f59e0b; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --ok: #15803d; --err: #b91c1c; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header { background: var(--primary); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--accent); background: #fff; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .brand small { display: block; font-size: 11px; color: #cbd5e1; }
+    .btn-icon { background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+    .container { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .row { margin-bottom: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1.4fr 0.6fr 1fr; gap: 8px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-voice { background: #dc2626; color: #fff; }
+    .btn-voice.listening { background: #16a34a; animation: pulse 1.2s infinite; }
+    .btn-warn { background: var(--accent); color: #0f172a; }
+    .btn-outline { background: #e2e8f0; color: var(--text); }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 20px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .chip:active { background: #1e3a8a; color: #fff; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.65; } 100% { opacity: 1; } }
+    .review-box { border: 2px solid var(--accent); background: #fffbeb; }
+    .review-title { font-size: 14px; font-weight: 800; color: #92400e; margin: 0 0 8px 0; display: flex; justify-content: space-between; }
+    .bom-preview { background: #fef3c7; border-radius: 8px; padding: 8px 10px; font-size: 12px; color: #78350f; margin-top: 6px; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .badge-in { background: #dcfce7; color: var(--ok); }
+    .badge-out { background: #fee2e2; color: var(--err); }
+    .tx-item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .tx-item:last-child { border-bottom: none; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
+    .modal.open { display: flex; }
+    .modal-body { background: #fff; border-radius: 14px; padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+    .status-bar { font-size: 12px; padding: 6px 10px; border-radius: 8px; margin-bottom: 10px; display: none; }
+    .status-ok { background: #dcfce7; color: var(--ok); display: block; }
+    .status-err { background: #fee2e2; color: var(--err); display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img id="appLogo" alt="Logo" />
+      <div>
+        <h1>Jurnal Harian SirGayo</h1>
+        <small id="syncBadge">Mode Pribadi • Siap</small>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-icon" onclick="tarikMasterData()" title="Sinkron Resep & WA">↻ Resep</button>
+      <button class="btn-icon" onclick="bukaPengaturan()">⚙️</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="statusBar" class="status-bar"></div>
+
+    <div class="card">
+<div class="row" style="margin-bottom:10px;">
+   <div id="barPilEntitas" style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button type="button" class="pil-ent aktif" data-ent="Semua" onclick="pilihEntitasCepat('Semua')">Semua Usaha</button>
+    <button type="button" class="pil-ent" data-ent="Pribadi" onclick="pilihEntitasCepat('Pribadi')">Pribadi</button>
+    <button type="button" class="pil-ent" data-ent="SirGayo Coffee" onclick="pilihEntitasCepat('SirGayo Coffee')">SirGayo Coffee</button>
+    <button type="button" class="pil-ent" data-ent="SirGayo Marinasi" onclick="pilihEntitasCepat('SirGayo Marinasi')">SirGayo Marinasi</button>
+    <button type="button" class="pil-ent" data-ent="Deplafon" onclick="pilihEntitasCepat('Deplafon')">Deplafon</button>
+    <button type="button" class="pil-ent" data-ent="DBA" onclick="pilihEntitasCepat('DBA')">DBA</button>
+  </div>
+
+  <div id="barPilProyek" style="display:none;margin-top:8px;padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;">
+    <label style="font-size:11px;font-weight:700;color:#1e3a8a;display:block;margin-bottom:4px;">Pilih / Ketik Proyek DBA:</label>
+    <select id="selProyekCepat" onchange="pilihProyekDariList()" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;">
+      <option value="">-- Semua Proyek DBA --</option>
+    </select>
+  </div>
+</div>
+
+<div class="grid-3 row" style="gap:8px;margin-bottom:12px;">
+  <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:8px;text-align:center;">
+    <div style="font-size:11px;color:#15803d;font-weight:600;">Uang Masuk</div>
+    <div id="ringkasMasuk" style="font-size:13px;font-weight:800;color:#166534;margin-top:2px;">Rp 0</div>
+  </div>
+  <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px;text-align:center;">
+    <div style="font-size:11px;color:#b91c1c;font-weight:600;">Uang Keluar</div>
+    <div id="ringkasKeluar" style="font-size:13px;font-weight:800;color:#991b1b;margin-top:2px;">Rp 0</div>
+  </div>
+  <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px;text-align:center;">
+    <div style="font-size:11px;color:#1d4ed8;font-weight:600;">Saldo</div>
+    <div id="ringkasSaldo" style="font-size:13px;font-weight:800;color:#1e3a8a;margin-top:2px;">Rp 0</div>
+  </div>
+</div>
+
+      
+      <div class="grid-2 row">
+        <div>
+          <label>1. Tanggal</label>
+          <input type="date" id="inpTanggal" />
+        </div>
+        <div>
+          <label>2. Unit Usaha</label>
+          <select id="inpEntitas" onchange="onGantiEntitas()">
+            <option value="Pribadi">Pribadi</option>
+            <option value="SirGayo Coffee">SirGayo Coffee</option>
+            <option value="SirGayo Marinasi">SirGayo Marinasi</option>
+            <option value="Deplafon">Deplafon</option>
+            <option value="DBA">DBA</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" id="boxSubProyek" style="display:none;">
+        <label>Sub-Proyek / Lokasi Kerja (Opsional)</label>
+        <input type="text" id="inpSubProyek" placeholder="Contoh: Proyek Rumah Pak Budi 24 m2" />
+      </div>
+
+      <div class="row" id="boxMenuCepat" style="display:none;">
+        <label>⚡ Ketuk Menu Cepat (Tanpa Hafal Kode — Ketuk berulang untuk tambah Qty)</label>
+        <div class="chip-wrap" id="wrapMenuCepat"></div>
+      </div>
+
+      <div class="row">
+        <label>3. Suara Pintar (Otomatis masuk ke Panel Koreksi)</label>
+        <button type="button" id="btnVoice" class="btn btn-voice" onclick="mulaiSuara()">🎤 Tekan & Bicara Transaksi</button>
+      </div>
+
+      <div class="row">
+        <label>4. Ketik Pintar (Contoh: Terjual 3 Wine Coffee oleh customer Budi 0812xxx driver Andi)</label>
+        <textarea id="inpPintar" rows="2" placeholder="Ketik transaksi atau pakai suara di atas..."></textarea>
+        <button type="button" class="btn btn-warn" style="margin-top:6px;" onclick="prosesTeksKePratinjau()">🔍 Proses ke Panel Koreksi</button>
+      </div>
+    </div>
+    <div class="card review-box" id="panelKoreksi">
+      <div class="review-title">
+        <span>✍️ PANEL KOREKSI & KONFIRMASI</span>
+        <span style="font-size:11px;font-weight:600;">Cek sebelum simpan</span>
+      </div>
+
+      <div class="row" id="boxTranskrip" style="display:none;">
+        <label>Teks Terdengar / Mentah (Bisa diedit lalu klik Ulangi)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="revMentah" />
+          <button type="button" class="btn-outline" style="border:none;border-radius:8px;padding:0 10px;font-weight:700;cursor:pointer;" onclick="deteksiUlangDariMentah()">Ulangi</button>
+        </div>
+      </div>
+
+      <div class="grid-2 row">
+        <div>
+          <label>Jenis Transaksi</label>
+          <select id="revJenis" onchange="updateKategoriOpsi()">
+            <option value="Pemasukan">Pemasukan (+)</option>
+            <option value="Pengeluaran">Pengeluaran (-)</option>
+            <option value="Transfer">Transfer / Mutasi</option>
+          </select>
+        </div>
+        <div>
+          <label>Kategori Akuntansi</label>
+          <select id="revKategori"></select>
+        </div>
+      </div>
+
+      <div class="grid-3 row">
+        <div>
+          <label>Produk BOM</label>
+          <select id="revProduk" onchange="hitungPreviewBOM()">
+            <option value="">-- Non-BOM / Umum --</option>
+          </select>
+        </div>
+        <div>
+          <label>Qty</label>
+          <input type="number" id="revQty" value="1" min="0" step="0.1" oninput="hitungPreviewBOM()" />
+        </div>
+        <div>
+          <label>Nominal (Rp)</label>
+          <input type="number" id="revNominal" placeholder="0" />
+        </div>
+      </div>
+
+            <div class="row">
+        <label>Keterangan Jurnal (Tercatat di Sheet1)</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="revKeterangan" placeholder="Uraian transaksi..." />
+          <button type="button" class="btn-outline" style="border:none;border-radius:8px;padding:0 10px;cursor:pointer;" onclick="dikteKolom('revKeterangan', false)" title="Dikte Keterangan">🎤</button>
+        </div>
+        <div id="bomPreviewBox" class="bom-preview" style="display:none;"></div>
+      </div>
+
+      <div class="grid-2 row">
+        <div>
+          <label>Nama Konsumen / Pembeli</label>
+          <div style="display:flex;gap:4px;">
+            <input type="text" id="revKonsumen" list="listKonsumen" placeholder="Nama pembeli" oninput="autoIsiWA('Konsumen')" />
+            <button type="button" class="btn-outline" style="border:none;border-radius:8px;padding:0 8px;cursor:pointer;" onclick="dikteKolom('revKonsumen', false)">🎤</button>
+          </div>
+          <datalist id="listKonsumen"></datalist>
+        </div>
+        <div>
+          <label>No. WA Konsumen</label>
+          <div style="display:flex;gap:4px;">
+            <input type="tel" id="revWaKonsumen" placeholder="0812..." />
+            <button type="button" class="btn-outline" style="border:none;border-radius:8px;padding:0 8px;cursor:pointer;" onclick="dikteKolom('revWaKonsumen', true)">🎤</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 row">
+        <div>
+          <label>Nama Driver / Kurir</label>
+          <div style="display:flex;gap:4px;">
+            <input type="text" id="revDriver" list="listDriver" placeholder="Nama driver" oninput="autoIsiWA('Driver')" />
+            <button type="button" class="btn-outline" style="border:none;border-radius:8px;padding:0 8px;cursor:pointer;" onclick="dikteKolom('revDriver', false)">🎤</button>
+          </div>
+          <datalist id="listDriver"></datalist>
+        </div>
+        <div>
+          <label>No. WA Driver</label>
+          <div style="display:flex;gap:4px;">
+            <input type="tel" id="revWaDriver" placeholder="0852..." />
+            <button type="button" class="btn-outline" style="border:none;border-radius:8px;padding:0 8px;cursor:pointer;" onclick="dikteKolom('revWaDriver', true)">🎤</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:8px;">
+        <button type="button" class="btn btn-outline" onclick="resetForm()">Batal / Reset</button>
+        <button type="button" class="btn btn-primary" onclick="konfirmasiSimpan()">✅ Konfirmasi & Simpan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:14px;">📋 Riwayat Hari Ini (<span id="jmlTx">0</span>)</strong>
+        <button type="button" class="btn-outline" style="border:none;border-radius:6px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer;" onclick="eksporCSV()">📥 CSV</button>
+      </div>
+      <div id="listRiwayat" style="font-size:13px;color:var(--muted);">Belum ada transaksi hari ini.</div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalSetting">
+    <div class="modal-body">
+      <h3 style="margin-top:0;color:var(--primary);">⚙️ Pengaturan Database Pribadi</h3>
+      <div class="row">
+        <label>URL Google Apps Script Web App (`KasTerpadu_DB`)</label>
+        <input type="text" id="cfgUrl" placeholder="Tempel URL Web App /exec di sini..." />
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-primary" onclick="simpanPengaturan()">Simpan & Tarik Data Resep</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn-outline" onclick="tutupPengaturan()">Tutup</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const KAT_IN = ["Penjualan Produk", "Penjualan Online", "Pendapatan Jasa / Proyek", "Modal Masuk", "Piutang Diterima", "Pemasukan Lainnya"];
+    const KAT_OUT = ["Pembelian Bahan Baku", "Kemasan & Ongkir", "Upah & Tenaga Kerja", "Sewa Alat & Operasional", "Listrik, Air & Internet", "Iklan & Komisi Lokapasar", "Peralatan & Aset", "Pengeluaran Pribadi", "Pengeluaran Lainnya"];
+    const KAT_TRF = ["Setor Tunai ke Bank", "Tarik Tunai dari Bank", "Pindah Dana Antar Unit"];
+
+    const KAMUS_MENU = [
+      { kode: "AW-H", label: "Arabika Wine Hitam", unit: "SirGayo Coffee", alias: ["wine coffee", "white coffee", "win coffee", "kopi wine", "arabika wine hitam", "aw-h"] },
+      { kode: "AW-S", label: "Arabika Wine Sanger", unit: "SirGayo Coffee", alias: ["sanger wine", "wine sanger", "white sanger", "arabika wine sanger", "aw-s"] },
+      { kode: "AN-H", label: "Arabika Natural Hitam", unit: "SirGayo Coffee", alias: ["arabika natural", "kopi natural", "hitam natural", "an-h"] },
+      { kode: "AN-S", label: "Arabika Natural Sanger", unit: "SirGayo Coffee", alias: ["sanger natural", "sanger arabika", "an-s"] },
+      { kode: "RN-H", label: "Robusta Natural Hitam", unit: "SirGayo Coffee", alias: ["robusta hitam", "kopi robusta", "rn-h"] },
+      { kode: "RN-S", label: "Robusta Natural Sanger", unit: "SirGayo Coffee", alias: ["sanger robusta", "rn-s"] },
+      { kode: "RW-H", label: "Robusta Wine Hitam", unit: "SirGayo Coffee", alias: ["robusta wine", "rw-h"] },
+      { kode: "RW-S", label: "Robusta Wine Sanger", unit: "SirGayo Coffee", alias: ["sanger robusta wine", "rw-s"] },
+      { kode: "AW-H Online", label: "Wine Hitam (Online)", unit: "SirGayo Coffee", alias: ["wine coffee online", "white coffee online", "aw-h online"] },
+      { kode: "AW-S Online", label: "Wine Sanger (Online)", unit: "SirGayo Coffee", alias: ["sanger wine online", "aw-s online"] },
+      { kode: "Arabika Wine 1 Kg", label: "Bubuk Wine 1 Kg", unit: "SirGayo Coffee", alias: ["wine 1 kg", "bubuk wine", "arabika wine 1 kg"] },
+      { kode: "Arabika Natural 1 Kg", label: "Bubuk Natural 1 Kg", unit: "SirGayo Coffee", alias: ["natural 1 kg", "bubuk natural"] },
+      { kode: "Nila Marinasi", label: "Nila Marinasi (500g)", unit: "SirGayo Marinasi", alias: ["nila marinasi", "nila mari nasi", "ikan nila"] },
+      { kode: "Nila Marinasi Online", label: "Nila Marinasi (Online)", unit: "SirGayo Marinasi", alias: ["nila online", "nila shopee", "nila marinasi online"] },
+      { kode: "Lele Marinasi", label: "Lele Marinasi (500g)", unit: "SirGayo Marinasi", alias: ["lele marinasi", "lele mari nasi", "ikan lele"] },
+      { kode: "Lele Marinasi Online", label: "Lele Marinasi (Online)", unit: "SirGayo Marinasi", alias: ["lele online", "lele shopee", "lele marinasi online"] },
+      { kode: "Plafon PVC Standar", label: "Plafon PVC Standar (/m2)", unit: "Deplafon", alias: ["plafon standar", "pvc standar"] },
+      { kode: "Plafon PVC 8 mm", label: "Plafon PVC 8 mm (/m2)", unit: "Deplafon", alias: ["plafon 8 mm", "pvc 8 mm", "plafon tebal"] }
+    ];
+
+    let dbTx = JSON.parse(localStorage.getItem("sg_pribadi_tx") || "[]");
+    let masterResep = JSON.parse(localStorage.getItem("sg_pribadi_resep") || "[]");
+    let masterDir = JSON.parse(localStorage.getItem("sg_pribadi_dir") || "[]");
+    let gasUrl = localStorage.getItem("sg_pribadi_url") || "";
+
+    function buatLogo() {
+      const c = document.createElement("canvas");
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#1e3a8a"; ctx.beginPath(); ctx.arc(64, 64, 62, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 6; ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 42px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("SG", 64, 66);
+      document.getElementById("appLogo").src = c.toDataURL("image/png");
+    }
+
+    function initApp() {
+      buatLogo();
+      document.getElementById("inpTanggal").value = new Date().toISOString().slice(0, 10);
+      updateKategoriOpsi();
+      isiDropdownProduk();
+      isiDatalistDirektori();
+      onGantiEntitas();
+      renderRiwayat();
+      if (gasUrl && masterResep.length === 0) tarikMasterData();
+    }
+
+    function tampilStatus(msg, ok) {
+      const el = document.getElementById("statusBar");
+      el.textContent = msg;
+      el.className = "status-bar " + (ok ? "status-ok" : "status-err");
+      setTimeout(() => { el.className = "status-bar"; }, 4500);
+    }
+
+    function onGantiEntitas() {
+      const ent = document.getElementById("inpEntitas").value;
+      document.getElementById("boxSubProyek").style.display = (ent === "Deplafon" || ent === "DBA") ? "block" : "none";
+      const menuUnit = KAMUS_MENU.filter(m => m.unit === ent);
+      const box = document.getElementById("boxMenuCepat");
+      const wrap = document.getElementById("wrapMenuCepat");
+      if (menuUnit.length > 0) {
+        box.style.display = "block";
+        wrap.innerHTML = menuUnit.map(m => `<button type="button" class="chip" onclick="pilihMenuCepat('${m.kode}','${m.label}')">+ ${m.label}</button>`).join("");
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    function pilihMenuCepat(kode, label) {
+      document.getElementById("revJenis").value = "Pemasukan";
+      updateKategoriOpsi();
+      const sel = document.getElementById("revProduk");
+      const curProd = sel.value;
+      const qtyEl = document.getElementById("revQty");
+      if (curProd === kode) {
+        qtyEl.value = (Number(qtyEl.value) || 0) + 1;
+      } else {
+        sel.value = kode;
+        qtyEl.value = 1;
+      }
+      document.getElementById("revNominal").value = "";
+      hitungPreviewBOM();
+      const q = Number(qtyEl.value) || 1;
+      document.getElementById("revKeterangan").value = `Penjualan ${q} ${label} (${kode})`;
+    }
+    function updateKategoriOpsi() {
+      const j = document.getElementById("revJenis").value;
+      const sel = document.getElementById("revKategori");
+      const list = j === "Pemasukan" ? KAT_IN : (j === "Pengeluaran" ? KAT_OUT : KAT_TRF);
+      sel.innerHTML = list.map(k => `<option value="${k}">${k}</option>`).join("");
+    }
+
+    function namaRamah(kode) {
+      const k = KAMUS_MENU.find(m => m.kode === kode);
+      return k ? `${k.label} [${kode}]` : kode;
+    }
+
+    function isiDropdownProduk() {
+      const sel = document.getElementById("revProduk");
+      const unik = [...new Set(masterResep.map(r => r.Nama_Produk).filter(Boolean))];
+      sel.innerHTML = `<option value="">-- Non-BOM / Umum --</option>` + unik.map(p => `<option value="${p}">${namaRamah(p)}</option>`).join("");
+    }
+
+    function isiDatalistDirektori() {
+      document.getElementById("listKonsumen").innerHTML = masterDir.filter(d => d.Tipe === "Konsumen").map(d => `<option value="${d.Nama}">`).join("");
+      document.getElementById("listDriver").innerHTML = masterDir.filter(d => d.Tipe === "Driver").map(d => `<option value="${d.Nama}">`).join("");
+    }
+
+    function autoIsiWA(tipe) {
+      const nama = document.getElementById(tipe === "Konsumen" ? "revKonsumen" : "revDriver").value.trim().toLowerCase();
+      if (!nama) return;
+      const hit = masterDir.find(d => d.Tipe === tipe && String(d.Nama).toLowerCase() === nama);
+      if (hit && hit.No_WA) {
+        let wa = String(hit.No_WA);
+        if (wa.startsWith("62")) wa = "0" + wa.slice(2);
+        document.getElementById(tipe === "Konsumen" ? "revWaKonsumen" : "revWaDriver").value = wa;
+      }
+    }
+
+       function hitungPreviewBOM() {
+      const prod = document.getElementById("revProduk").value;
+      const qty = parseFloat(document.getElementById("revQty").value) || 0;
+      const box = document.getElementById("bomPreviewBox");
+      if (!prod || qty <= 0) { box.style.display = "none"; return; }
+      const itemResep = masterResep.filter(r => r.Nama_Produk === prod);
+      if (itemResep.length === 0) { box.style.display = "none"; return; }
+      const rincian = itemResep.map(r => `${r.Nama_Bahan}: -${(Number(r.Takaran_Per_Unit) * qty).toLocaleString("id-ID")} ${r.Satuan}`).join(" • ");
+      box.innerHTML = `<strong>Estimasi Potong Stok (${qty} ${namaRamah(prod)}):</strong><br>${rincian}`;
+      box.style.display = "block";
+      if (itemResep[0].Harga_Jual_Acuan) {
+        document.getElementById("revNominal").value = Math.round(Number(itemResep[0].Harga_Jual_Acuan) * qty);
+      }
+    }
+
+        let recKolom = null;
+    let btnKolomAktif = null;
+
+    function konversiKataAngka(str) {
+      const peta = { kosong: "0", nol: "0", satu: "1", dua: "2", tiga: "3", empat: "4", lima: "5", enam: "6", tujuh: "7", delapan: "8", sembilan: "9" };
+      let out = str.toLowerCase();
+      for (const k in peta) {
+        out = out.replace(new RegExp("\\b" + k + "\\b", "g"), peta[k]);
+      }
+      out = out.replace(/[^0-9]/g, "");
+      if (out.startsWith("628")) out = "0" + out.slice(2);
+      return out;
+    }
+
+    function dikteKolom(targetId, hanyaAngka, btnEl) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { tampilStatus("Browser tidak mendukung fitur suara.", false); return; }
+
+      if (sedangRekam && recAktif) {
+        sedangRekam = false;
+        try { recAktif.stop(); } catch (e) {}
+        const mainBtn = document.getElementById("btnVoice");
+        if (mainBtn) { mainBtn.classList.remove("listening"); mainBtn.textContent = "🎤 Tekan & Bicara Transaksi"; }
+      }
+
+      if (recKolom) {
+        try { recKolom.stop(); } catch (e) {}
+        recKolom = null;
+        if (btnKolomAktif) { btnKolomAktif.textContent = "🎤"; btnKolomAktif.style.background = ""; btnKolomAktif.style.color = ""; }
+        tampilStatus("Dikte kolom selesai.", true);
+        return;
+      }
+
+      const rec = new SR();
+      rec.lang = "id-ID";
+      rec.continuous = true;
+      rec.interimResults = true;
+      recKolom = rec;
+      btnKolomAktif = btnEl || event.currentTarget;
+      if (btnKolomAktif) { btnKolomAktif.textContent = "⏹️"; btnKolomAktif.style.background = "#16a34a"; btnKolomAktif.style.color = "#fff"; }
+
+      let hasilFinal = "";
+      tampilStatus("🎙️ Sebutkan isi kolom, lalu klik ⏹️ jika sudah selesai...", true);
+
+      rec.onresult = (ev) => {
+        let sementara = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const t = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) hasilFinal += t + " ";
+          else sementara += t;
+        }
+        const gabungan = (hasilFinal + sementara).trim();
+        const el = document.getElementById(targetId);
+        el.value = hanyaAngka ? konversiKataAngka(gabungan) : gabungan;
+        if (targetId === "revKonsumen") autoIsiWA("Konsumen");
+        if (targetId === "revDriver") autoIsiWA("Driver");
+      };
+
+      rec.onerror = () => {
+        recKolom = null;
+        if (btnKolomAktif) { btnKolomAktif.textContent = "🎤"; btnKolomAktif.style.background = ""; btnKolomAktif.style.color = ""; }
+        tampilStatus("Mikrofon tidak menangkap suara, coba ulangi.", false);
+      };
+
+      rec.onend = () => {
+        if (recKolom === rec) {
+          try { rec.start(); } catch (e) {}
+        }
+      };
+
+      rec.start();
+    }
+
+
+    function rapatkanNomorHP(str) {
+      return str.replace(/((?:08|\+628|628)(?:[\s-]?\d){7,12})/g, m => m.replace(/[\s-]/g, ""));
+    }
+
+        let recAktif = null;
+    let sedangRekam = false;
+    let teksTerkumpul = "";
+
+    function mulaiSuara() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { tampilStatus("Browser tidak mendukung fitur suara.", false); return; }
+      const btn = document.getElementById("btnVoice");
+
+      if (sedangRekam && recAktif) {
+        sedangRekam = false;
+        recAktif.stop();
+        btn.classList.remove("listening");
+        btn.textContent = "🎤 Tekan & Bicara Transaksi";
+        tampilStatus("Rekaman selesai. Silakan cek teks lalu klik Proses ke Panel Koreksi.", true);
+        return;
+      }
+
+      recAktif = new SR();
+      recAktif.lang = "id-ID";
+      recAktif.continuous = true;
+      recAktif.interimResults = true;
+      teksTerkumpul = document.getElementById("inpPintar").value.trim();
+      if (teksTerkumpul) teksTerkumpul += " ";
+
+      sedangRekam = true;
+      btn.classList.add("listening");
+      btn.textContent = "⏹️ Sedang Mendengar... Klik Jika Sudah Selesai Bicara";
+
+      recAktif.onresult = (ev) => {
+        let sementara = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const pot = ev.results[i][0].transcript;
+          if (ev.results[i].isFinal) {
+            teksTerkumpul += pot + " ";
+          } else {
+            sementara += pot;
+          }
+        }
+        document.getElementById("inpPintar").value = (teksTerkumpul + sementara).trim();
+      };
+
+      recAktif.onerror = () => {
+        sedangRekam = false;
+        btn.classList.remove("listening");
+        btn.textContent = "🎤 Tekan & Bicara Transaksi";
+      };
+
+      recAktif.onend = () => {
+        if (sedangRekam) {
+          try { recAktif.start(); } catch (e) {}
+        }
+      };
+
+      recAktif.start();
+    }
+
+    function prosesTeksKePratinjau() {
+      const teks = document.getElementById("inpPintar").value.trim();
+      if (!teks) { tampilStatus("Ketik atau ucapkan transaksi dulu.", false); return; }
+      document.getElementById("revMentah").value = teks;
+      document.getElementById("boxTranskrip").style.display = "block";
+      uraiKalimatKePanel(teks);
+    }
+
+    function deteksiUlangDariMentah() {
+      uraiKalimatKePanel(document.getElementById("revMentah").value.trim());
+    }
+    function uraiKalimatKePanel(teksAsli) {
+      const teks = rapatkanNomorHP(teksAsli);
+      const low = teks.toLowerCase();
+
+      const isJual = /terjual|jual|pemasukan|masuk|terima|dp|lunas|order|customer|pelanggan|pembeli|cup|gelas|porsi/.test(low);
+      if (isJual) {
+        document.getElementById("revJenis").value = "Pemasukan";
+      } else if (/transfer|setor|tarik/.test(low)) {
+        document.getElementById("revJenis").value = "Transfer";
+      } else {
+        document.getElementById("revJenis").value = "Pengeluaran";
+      }
+      updateKategoriOpsi();
+
+      const mKons = teks.match(/(?:oleh\s+)?(?:dibeli|pembeli|konsumen|customer|pelanggan)\s+([a-zA-Z\s]{2,25}?)(?:\s+(08\d{7,12}|628\d{7,12}))?(?=\s+(?:oleh|diantar|driver|kurir|rp|\d)|$)/i);
+      if (mKons) {
+        document.getElementById("revKonsumen").value = mKons[1].trim();
+        document.getElementById("revWaKonsumen").value = mKons[2] || "";
+        if (!mKons[2]) autoIsiWA("Konsumen");
+      }
+
+      const mDrv = teks.match(/(?:oleh\s+)?(?:diantar|driver|kurir)\s+([a-zA-Z\s]{2,25}?)(?:\s+(08\d{7,12}|628\d{7,12}))?(?=\s+(?:oleh|dibeli|pembeli|konsumen|customer|rp|\d)|$)/i);
+      if (mDrv) {
+        document.getElementById("revDriver").value = mDrv[1].trim();
+        document.getElementById("revWaDriver").value = mDrv[2] || "";
+        if (!mDrv[2]) autoIsiWA("Driver");
+      }
+
+      let ketemuKode = "";
+      let aliasCocok = "";
+      for (const item of KAMUS_MENU) {
+        for (const al of item.alias) {
+          if (low.includes(al) && al.length > aliasCocok.length) {
+            ketemuKode = item.kode;
+            aliasCocok = al;
+          }
+        }
+      }
+
+      document.getElementById("revProduk").value = ketemuKode;
+      document.getElementById("revNominal").value = "";
+      if (ketemuKode) {
+        const esc = aliasCocok.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const mQ1 = low.match(new RegExp("(\\d+(?:[.,]\\d+)?)\\s*(?:x|pcs|porsi|paket|bungkus|bks|gelas|cup|m2|kg)?\\s*" + esc, "i"));
+        const mQ2 = low.match(new RegExp(esc + "\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:x|pcs|porsi|paket|bungkus|bks|gelas|cup|m2|kg)?", "i"));
+        const qtyVal = mQ1 ? parseFloat(mQ1[1].replace(",", ".")) : (mQ2 ? parseFloat(mQ2[1].replace(",", ".")) : 1);
+        document.getElementById("revQty").value = qtyVal;
+        hitungPreviewBOM();
+      } else {
+        document.getElementById("revQty").value = 1;
+        document.getElementById("bomPreviewBox").style.display = "none";
+      }
+
+      let bersihNom = teks.replace(/(?:08|628|\+628)\d{7,12}/g, " ");
+      const mNom = bersihNom.match(/(\d+(?:[.,]\d+)?)\s*(juta|jt|ribu|rb)/i);
+      if (mNom) {
+        const angka = parseFloat(mNom[1].replace(",", "."));
+        document.getElementById("revNominal").value = mNom[2].toLowerCase().startsWith("j") ? angka * 1000000 : angka * 1000;
+      } else {
+        const allNums = bersihNom.match(/\b\d{4,9}\b/g);
+        if (allNums) document.getElementById("revNominal").value = Number(allNums[allNums.length - 1]);
+      }
+
+      const sub = document.getElementById("inpSubProyek").value.trim();
+      document.getElementById("revKeterangan").value = sub ? `[${sub}] ${teks}` : teks;
+      document.getElementById("panelKoreksi").scrollIntoView({ behavior: "smooth" });
+    }
+
+        function resetForm() {
+      if (sedangRekam && recAktif) {
+        sedangRekam = false;
+        try { recAktif.stop(); } catch (e) {}
+      }
+      teksTerkumpul = "";
+      const btn = document.getElementById("btnVoice");
+      if (btn) {
+        btn.classList.remove("listening");
+        btn.textContent = "🎤 Tekan & Bicara Transaksi";
+      }
+      document.getElementById("inpPintar").value = "";
+      document.getElementById("revMentah").value = "";
+      document.getElementById("boxTranskrip").style.display = "none";
+      document.getElementById("revProduk").value = "";
+      document.getElementById("revQty").value = 1;
+      document.getElementById("revNominal").value = "";
+      document.getElementById("revKeterangan").value = "";
+      document.getElementById("revKonsumen").value = "";
+      document.getElementById("revWaKonsumen").value = "";
+      document.getElementById("revDriver").value = "";
+      document.getElementById("revWaDriver").value = "";
+      document.getElementById("bomPreviewBox").style.display = "none";
+      tampilStatus("Form & rekaman suara dibersihkan.", true);
+    }
+
+
+    async function konfirmasiSimpan() {
+      const nom = Number(document.getElementById("revNominal").value) || 0;
+      const ket = document.getElementById("revKeterangan").value.trim();
+      if (nom <= 0 || !ket) { tampilStatus("Nominal dan Keterangan wajib diisi sebelum simpan.", false); return; }
+
+      const tx = {
+        action: "create",
+        id: "SG-" + Date.now(),
+        tanggal: document.getElementById("inpTanggal").value,
+        entitas: document.getElementById("inpEntitas").value,
+        jenis: document.getElementById("revJenis").value,
+        kategori: document.getElementById("revKategori").value,
+        produk: document.getElementById("revProduk").value,
+        qty: Number(document.getElementById("revQty").value) || 1,
+        keterangan: ket,
+        nominal: nom,
+        konsumen: document.getElementById("revKonsumen").value.trim(),
+        wa_konsumen: document.getElementById("revWaKonsumen").value.trim(),
+        driver: document.getElementById("revDriver").value.trim(),
+        wa_driver: document.getElementById("revWaDriver").value.trim(),
+        synced: false
+      };
+
+      dbTx.unshift(tx);
+      localStorage.setItem("sg_pribadi_tx", JSON.stringify(dbTx));
+      renderRiwayat();
+      resetForm();
+
+      if (!gasUrl) { tampilStatus("Tersimpan lokal (URL Sheets belum diatur).", true); return; }
+      try {
+        document.getElementById("syncBadge").textContent = "Mengirim ke Sheets...";
+        const res = await fetch(gasUrl, { method: "POST", body: JSON.stringify(tx) });
+        const out = await res.json();
+        if (out.status === "success" || out.status === "duplicate") {
+          tx.synced = true;
+          localStorage.setItem("sg_pribadi_tx", JSON.stringify(dbTx));
+          renderRiwayat();
+          document.getElementById("syncBadge").textContent = "Mode Pribadi • Tersinkron";
+          tampilStatus("Berhasil disimpan ke Google Sheets & stok diperbarui!", true);
+        } else {
+          tampilStatus("Tersimpan lokal, Sheets membalas: " + out.message, false);
+        }
+      } catch (e) {
+        document.getElementById("syncBadge").textContent = "Mode Offline • Antre Sync";
+        tampilStatus("Offline: Tersimpan di HP, akan dikirim saat online.", true);
+      }
+    }
+
+   function renderRiwayat() {
+  const ent = window.filterEntitasAtas || "Semua";
+  const sub = ((document.getElementById("inpSubProyek") || {}).value || "").trim().toLowerCase();
+  const bulan = ((document.getElementById("inpTanggal") || {}).value || "").slice(0, 7);
+  const daftar = dbTx.filter(t => {
+    if (ent !== "Semua" && t.entitas !== ent) return false;
+    if (bulan && String(t.tanggal || "").slice(0, 7) !== bulan) return false;
+    if (ent === "DBA" && sub) {
+      const ket = String(t.keterangan || "").toLowerCase();
+      if (!ket.includes("[" + sub + "]") && !ket.includes(sub)) return false;
+    }
+    return true;
+  }).slice().reverse();
+
+  const jmlEl = document.getElementById("jmlTx");
+  if (jmlEl) jmlEl.textContent = daftar.length + " (" + bulan + ")";
+  const box = document.getElementById("listRiwayat");
+  if (!box) return;
+  if (daftar.length === 0) {
+    box.innerHTML = "Belum ada transaksi " + ent + " pada bulan " + bulan + ".";
+    return;
+  }
+  box.innerHTML = daftar.map(t => {
+    const isMasuk = (t.jenis === "Pemasukan" || t.jenis === "Masuk");
+    const cls = isMasuk ? "badge-in" : "badge-out";
+    const tanda = isMasuk ? "+" : "-";
+    return `<div class="tx-item"><div><span class="badge ${cls}">${t.jenis}</span> <strong>[${t.entitas}] ${t.tanggal}</strong> • ${t.kategori}<br><span style="color:#334155">${t.keterangan || "-"}</span></div><div style="font-weight:800;white-space:nowrap">${tanda}Rp ${Number(t.nominal || 0).toLocaleString("id-ID")}</div></div>`;
+  }).join("");
+}
+
+async function tarikMasterData() {
+  if (!gasUrl) { tampilStatus("Isi URL Web App di menu Pengaturan dulu.", false); return; }
+  try {
+    document.getElementById("syncBadge").textContent = "Memuat Data...";
+        const res = await fetch(gasUrl);
+
+    const data = await res.json();
+    if (data.status === "success") {
+      if (Array.isArray(data.transaksi)) {
+        dbTx = data.transaksi.map(r => ({
+          id: r.ID, tanggal: String(r.Tanggal || "").slice(0, 10), entitas: r.Entitas,
+          jenis: r.Jenis, kategori: r.Kategori, keterangan: r.Keterangan,
+          nominal: Number(r.Nominal) || 0, konsumen: r.Konsumen || "",
+          wa_konsumen: r.WA_Konsumen || "", driver: r.Driver || "", wa_driver: r.WA_Driver || ""
+        }));
+        localStorage.setItem("sg_pribadi_tx", JSON.stringify(dbTx));
+      }
+      masterResep = data.resep || [];
+      masterDir = data.direktori || [];
+           window.masterSaldoAwal = data.saldo_awal || [];
+      localStorage.setItem("sg_pribadi_saldo_awal", JSON.stringify(window.masterSaldoAwal));
+
+      
+      localStorage.setItem("sg_pribadi_resep", JSON.stringify(masterResep));
+      localStorage.setItem("sg_pribadi_dir", JSON.stringify(masterDir));
+      isiDropdownProduk();
+      isiDatalistDirektori();
+      if (typeof sinkronTampilanAtas === "function") sinkronTampilanAtas();
+      renderRiwayat();
+      document.getElementById("syncBadge").textContent = "Aktif • " + dbTx.length + " Tx";
+    }
+  } catch (e) {
+    document.getElementById("syncBadge").textContent = "Offline";
+  }
+}
+
+
+    function eksporCSV() {
+      const header = ["ID,Tanggal,Entitas,Jenis,Kategori,Keterangan,Nominal,Konsumen,WA_Konsumen,Driver,WA_Driver"];
+      const rows = dbTx.map(t => [t.id, t.tanggal, t.entitas, t.jenis, t.kategori, `"${String(t.keterangan).replace(/"/g, '""')}"`, t.nominal, t.konsumen, t.wa_konsumen, t.driver, t.wa_driver].join(","));
+      const blob = new Blob([header.concat(rows).join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "jurnal_sirgayo_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click();
+    }
+
+    function bukaPengaturan() {
+      document.getElementById("cfgUrl").value = gasUrl;
+      document.getElementById("modalSetting").classList.add("open");
+    }
+    function tutupPengaturan() { document.getElementById("modalSetting").classList.remove("open"); }
+    function simpanPengaturan() {
+      gasUrl = document.getElementById("cfgUrl").value.trim();
+      localStorage.setItem("sg_pribadi_url", gasUrl);
+      tutupPengaturan();
+      tarikMasterData();
+    }
+(function pasangGayaPil() {
+  const st = document.createElement("style");
+  st.textContent = ".pil-ent{padding:6px 11px;border-radius:20px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:12px;font-weight:700;cursor:pointer}.pil-ent.aktif{background:#1e3a8a;color:#fff;border-color:#1e3a8a}";
+  document.head.appendChild(st);
+})();
+
+window.filterEntitasAtas = "Semua";
+
+function pilihEntitasCepat(ent) {
+  window.filterEntitasAtas = ent;
+  if (ent !== "Semua") {
+    const sel = document.getElementById("inpEntitas");
+    if (sel) sel.value = ent;
+    if (typeof onGantiEntitas === "function") onGantiEntitas();
+  }
+  sinkronTampilanAtas();
+}
+
+function pilihProyekDariList() {
+  const val = document.getElementById("selProyekCepat").value;
+  const inp = document.getElementById("inpSubProyek");
+  if (inp) inp.value = val;
+  sinkronTampilanAtas();
+}
+
+function perbaruiDaftarProyekDBA() {
+  const sel = document.getElementById("selProyekCepat");
+  if (!sel || typeof dbTx === "undefined") return;
+  const lama = sel.value;
+  const setProyek = new Set();
+  dbTx.forEach(t => {
+    if (t.entitas === "DBA") {
+      const m = String(t.keterangan || "").match(/^\[([^\]]+)\]/);
+      if (m && m[1]) setProyek.add(m[1].trim());
+    }
+  });
+  sel.innerHTML = '<option value="">-- Semua Proyek DBA --</option>' +
+    Array.from(setProyek).map(p => '<option value="' + p + '">' + p + '</option>').join("");
+  if (lama && setProyek.has(lama)) sel.value = lama;
+}
+
+function hitungRingkasanKas() {
+  const ent = window.filterEntitasAtas || "Semua";
+  const sub = ((document.getElementById("inpSubProyek") || {}).value || "").trim().toLowerCase();
+  const bulan = ((document.getElementById("inpTanggal") || {}).value || "").slice(0, 7);
+  const data = typeof dbTx !== "undefined" ? dbTx : [];
+  const listSA = window.masterSaldoAwal || JSON.parse(localStorage.getItem("sg_pribadi_saldo_awal") || "[]");
+
+  let saldoLalu = 0;
+  if (ent === "Semua") {
+    listSA.forEach(sa => { saldoLalu += (Number(sa.Kas_Awal) || 0) + (Number(sa.Bank_Awal) || 0); });
+  } else if (!(ent === "DBA" && sub)) {
+    const sa = listSA.find(s => s.Entitas === ent);
+    if (sa) saldoLalu += (Number(sa.Kas_Awal) || 0) + (Number(sa.Bank_Awal) || 0);
+  }
+
+  let masukBulanIni = 0, keluarBulanIni = 0;
+
+  data.forEach(t => {
+    if (ent !== "Semua" && t.entitas !== ent) return;
+    if (ent === "DBA" && sub) {
+      const ket = String(t.keterangan || "").toLowerCase();
+      if (!ket.includes("[" + sub + "]") && !ket.includes(sub)) return;
+    }
+    const tglBln = String(t.tanggal || "").slice(0, 7);
+    if (bulan && tglBln > bulan) return;
+
+    const nom = Number(t.nominal) || 0;
+    const isMasuk = (t.jenis === "Pemasukan" || t.jenis === "Masuk");
+    const isKeluar = (t.jenis === "Pengeluaran" || t.jenis === "Keluar");
+
+    if (bulan && tglBln < bulan) {
+      if (isMasuk) saldoLalu += nom;
+      else if (isKeluar) saldoLalu -= nom;
+    } else {
+      if (isMasuk) masukBulanIni += nom;
+      else if (isKeluar) keluarBulanIni += nom;
+    }
+  });
+
+  const saldoAkhir = saldoLalu + masukBulanIni - keluarBulanIni;
+  const elM = document.getElementById("ringkasMasuk");
+  const elK = document.getElementById("ringkasKeluar");
+  const elS = document.getElementById("ringkasSaldo");
+  if (elM) elM.textContent = "Rp " + masukBulanIni.toLocaleString("id-ID");
+  if (elK) elK.textContent = "Rp " + keluarBulanIni.toLocaleString("id-ID");
+  if (elS) elS.textContent = "Rp " + saldoAkhir.toLocaleString("id-ID");
+}
+
+function sinkronTampilanAtas() {
+  const ent = window.filterEntitasAtas || "Semua";
+  document.querySelectorAll(".pil-ent").forEach(btn => {
+    btn.classList.toggle("aktif", btn.getAttribute("data-ent") === ent);
+  });
+  const boxProyek = document.getElementById("barPilProyek");
+  const boxSub = document.getElementById("boxSubProyek");
+  const isDBA = (ent === "DBA");
+  if (boxProyek) boxProyek.style.display = isDBA ? "block" : "none";
+  if (boxSub) boxSub.style.display = isDBA ? "block" : "none";
+  if (isDBA) perbaruiDaftarProyekDBA();
+  hitungRingkasanKas();
+  renderRiwayat();
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  const selEnt = document.getElementById("inpEntitas");
+  const inpSub = document.getElementById("inpSubProyek");
+  const inpTgl = document.getElementById("inpTanggal");
+  if (selEnt) selEnt.addEventListener("change", function() { pilihEntitasCepat(selEnt.value); });
+  if (inpSub) inpSub.addEventListener("input", sinkronTampilanAtas);
+  if (inpTgl) inpTgl.addEventListener("change", sinkronTampilanAtas);
+  setTimeout(sinkronTampilanAtas, 600);
+  setInterval(hitungRingkasanKas, 2500);
+});
+
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+  <script src="patch.js"></script>
+  <script src="pribadi.js"></script>
+  <script src="koreksi.js"></script>
+  <script src="riwayat.js"></script>
+<script src="./akses.js"></script>
+
+<script src="cek-bom.js"></script>
+
+</body>
+</html>
+

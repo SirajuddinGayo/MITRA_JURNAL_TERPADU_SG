@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kartu Stok & Mutasi - SirGayo</title>
+  <style>
+    *{box-sizing:border-box;font-family:system-ui,sans-serif}
+    body{margin:0;background:#f1f5f9;color:#0f172a;padding-bottom:36px}
+    header{background:#0f766e;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+    header h1{margin:0;font-size:15px}
+    .nav a{background:rgba(255,255,255,.2);color:#fff;text-decoration:none;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:700;margin-left:4px}
+    .wrap{max-width:740px;margin:0 auto;padding:12px}
+    .bar{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+    .aset{background:linear-gradient(135deg,#1e3a8a,#0f766e);color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+    .alarm{display:none;background:#fef2f2;border:1px solid #ef4444;color:#991b1b;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:12px}
+    .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+    .pil{padding:6px 12px;border-radius:99px;border:1px solid #cbd5e1;background:#fff;font-size:12px;font-weight:700;cursor:pointer}
+    .pil.aktif{background:#0f766e;color:#fff;border-color:#0f766e}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px}
+    .card h2{margin:0 0 8px;font-size:14px;color:#1e3a8a}
+    .grid{display:grid;grid-template-columns:2fr 1fr auto;gap:6px}
+    select,input{width:100%;padding:8px;border:1px solid #94a3b8;border-radius:8px;font-size:12px}
+    button{cursor:pointer;border-radius:8px;font-weight:700;font-size:12px}
+    .btn-save{background:#0f766e;color:#fff;border:none;padding:8px 12px}
+    .btn-sm{padding:4px 8px;border:1px solid #cbd5e1;background:#f8fafc;font-size:11px}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th{text-align:left;background:#f8fafc;color:#475569;padding:8px 6px;border-bottom:1.5px solid #cbd5e1}
+    td{padding:8px 6px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+    .row-main{cursor:pointer}
+    .row-main:hover{background:#f8fafc}
+    .row-open{background:#f0fdfa}
+    .sub-wrap{background:#f8fafc;padding:0!important}
+    .sub-head{background:#e0f2fe;color:#0369a1;font-weight:800;font-size:11px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #bae6fd;border-bottom:1px solid #bae6fd}
+    .sub-tbl{width:100%;border-collapse:collapse;font-size:11px;background:#fff}
+    .sub-tbl th{background:#f1f5f9;color:#334155;padding:5px 8px;font-size:10.5px}
+    .sub-tbl td{padding:6px 8px;border-bottom:1px dashed #e2e8f0}
+    .num{text-align:right}
+    .kritis{color:#dc2626;font-weight:800}
+    .aman{color:#15803d;font-weight:700}
+    .rp{font-size:10.5px;color:#0369a1;font-weight:600}
+  </style>
+</head>
+<body>
+<header>
+  <h1>📦 Kartu Stok & Mutasi</h1>
+  <div class="nav"><a href="index.html">⬅ Kasir</a><a href="laporan.html">📊 Laporan</a></div>
+</header>
+<div class="wrap">
+  <div class="bar"><span id="status">Menghubungkan ke Sheet...</span><button class="btn-sm" onclick="syncCloud(true)">🔄 Sync</button></div>
+  <div class="aset"><div><small style="opacity:.85">Total Nilai Persediaan Gudang</small><div id="totAset" style="font-size:18px;font-weight:800">Rp 0</div></div><span style="font-size:22px">💰</span></div>
+  <div id="alarm" class="alarm"></div>
+  <div class="tabs" id="tabs">
+    <button class="pil aktif" data-u="ALL">Semua</button>
+    <button class="pil" data-u="MR">🐟 Marinasi</button>
+    <button class="pil" data-u="KP">☕ Coffee</button>
+    <button class="pil" data-u="PF">🏠 Deplafon</button>
+  </div>
+  <div class="card">
+    <h2>➕ Input Barang Masuk (Belanja)</h2>
+    <div class="grid"><select id="selBahan"></select><input type="number" id="inQty" placeholder="Qty" min="0.1" step="any"><button class="btn-save" onclick="tambahMasuk()">Simpan</button></div>
+  </div>
+  <div class="card"><h2>📋 Kartu Stok (Ketuk Baris Bahan untuk Buka Mutasi)</h2><div id="tabelStok"></div></div>
+</div>
+<script>
+const LS_B="sirgayo_bahan_baku",LS_R="sirgayo_resep_sheet",LS_M="sirgayo_gudang_manual_v2";
+let filterU="ALL",openKode="",mutasiMap={};
+const rp=n=>"Rp "+Math.round(Number(n)||0).toLocaleString("id-ID");
+
+function getUrl(){
+  for(const k of["sg_pribadi_url","gasUrl","urlAppsScript"]){const v=localStorage.getItem(k);if(v&&v.startsWith("https:"))return v.trim();}
+  for(let i=0;i<localStorage.length;i++){const v=localStorage.getItem(localStorage.key(i))||"";if(v.startsWith("https:")&&v.includes("script.google"))return v.trim();}
+  return "";
+}
+
+function ekstrakKomponenOrder(tx,resep){
+  const ket=String(tx.Keterangan||""),q=ket.toLowerCase();
+  if(!/masuk|pendapatan|jual/i.test(String(tx.Jenis||"")))return[];
+  const qtyMatch=q.match(/\b(\d+(?:[.,]\d+)?)\s*(?:x|pcs|cup|gelas|porsi|paket|bungkus|ekor|m2|kg|aw|an|rn|rw|arabika|robusta|wine|sanger|nila|lele|plafon|pvc)\b/i)||q.match(/(?:terjual|jual|pesan|order)\s+(\d+)/i);
+  const qty=Number(tx.Qty)||(qtyMatch?parseFloat(qtyMatch[1].replace(",",".")):1)||1;
+  const grup={};
+  resep.forEach(r=>{const p=String(r.Nama_Produk||"").trim();if(!p)return;if(!grup[p])grup[p]=[];grup[p].push({kode:String(r.Kode_Bahan).trim(),tak:Number(r.Takaran_Per_Unit)||0});});
+  const kunci=Object.keys(grup).sort((a,b)=>b.length-a.length).find(p=>q.includes(p.toLowerCase()));
+  if(kunci)return grup[kunci].map(i=>({kode:i.kode,jml:Math.round(i.tak*qty*100)/100,ket:`Order ${qty}x ${kunci} (${tx.ID||""})`}));
+
+  const isOn=/online|grab|gojek|shopee|kurir|antar/i.test(q);
+  if(q.includes("nila"))return[{kode:"MR-NILA",jml:650*qty},{kode:"MR-BWP",jml:12*qty},{kode:"MR-JAHE",jml:5*qty},{kode:"MR-KNY",jml:8*qty},{kode:"MR-KTM",jml:3*qty},{kode:"MR-JRK",jml:10*qty},{kode:"MR-GRM",jml:7*qty},{kode:"AIR-GLN",jml:30*qty},{kode:"MR-VKM",jml:qty},{kode:"MR-LBL",jml:qty},...(isOn?[{kode:"MR-BOX",jml:qty}]:[])].map(x=>({...x,ket:`Order ${qty}x Nila`}));
+  if(q.includes("lele"))return[{kode:"MR-LELE",jml:650*qty},{kode:"MR-BWP",jml:15*qty},{kode:"MR-JAHE",jml:8*qty},{kode:"MR-KNY",jml:10*qty},{kode:"MR-KTM",jml:3*qty},{kode:"MR-JRK",jml:15*qty},{kode:"MR-GRM",jml:7*qty},{kode:"AIR-GLN",jml:30*qty},{kode:"MR-VKM",jml:qty},{kode:"MR-LBL",jml:qty},...(isOn?[{kode:"MR-BOX",jml:qty}]:[])].map(x=>({...x,ket:`Order ${qty}x Lele`}));
+  if(/aw-s|arabika wine sanger/i.test(q))return[{kode:"KP-AW",jml:15*qty},{kode:"KP-SKM",jml:25*qty},{kode:"KP-GLA",jml:5*qty},{kode:"AIR-GLN",jml:100*qty},{kode:"KP-CUP",jml:qty}].map(x=>({...x,ket:`Order ${qty}x AW-S`}));
+  if(/aw-h|arabika wine/i.test(q))return[{kode:"KP-AW",jml:12*qty},{kode:"KP-GLA",jml:10*qty},{kode:"AIR-GLN",jml:160*qty},{kode:"KP-CUP",jml:qty}].map(x=>({...x,ket:`Order ${qty}x AW-H`}));
+  if(/an-s|arabika natural sanger|sanger arabika/i.test(q))return[{kode:"KP-AN",jml:15*qty},{kode:"KP-SKM",jml:25*qty},{kode:"KP-GLA",jml:5*qty},{kode:"AIR-GLN",jml:100*qty},{kode:"KP-CUP",jml:qty}].map(x=>({...x,ket:`Order ${qty}x AN-S`}));
+  if(/an-h|arabika/i.test(q))return[{kode:"KP-AN",jml:12*qty},{kode:"KP-GLA",jml:10*qty},{kode:"AIR-GLN",jml:160*qty},{kode:"KP-CUP",jml:qty}].map(x=>({...x,ket:`Order ${qty}x AN-H`}));
+  if(/rw-s|robusta wine sanger/i.test(q))return[{kode:"KP-RW",jml:15*qty},{kode:"KP-SKM",jml:25*qty},{kode:"KP-GLA",jml:5*qty},{kode:"AIR-GLN",jml:100*qty},{kode:"KP-CUP",jml:qty}].map(x=>({...x,ket:`Order ${qty}x RW-S`}));
+  if(/rw-h|robusta wine/i.test(q))return[{kode:"KP-RW",jml:12*qty},{kode:"KP-GLA",jml:10*qty},{kode:"AIR-GLN",jml:160*qty},{kode:"KP-CUP",jml:qty}].map(x=>({...x,ket:`Order ${qty}x RW-H`}));
+  if(/rn-s|sanger/i.test(q))return[{kode:"KP-RN",jml:15*qty},{kode:"KP-SKM",jml:25*qty},{kode:"KP-GLA",jml:5*qty},{kode:"AIR-GLN",jml:100*qty},{kode:"KP-CUP",jml:qty}].map(x=>({...x,ket:`Order ${qty}x RN-S`}));
+  if(/rn-h|robusta|kopi/i.test(q))return[{kode:"KP-RN",jml:12*qty},{kode:"KP-GLA",jml:10*qty},{kode:"AIR-GLN",jml:160*qty},{kode:"KP-CUP",jml:qty}].map(x=>({...x,ket:`Order ${qty}x RN-H`}));
+  if(/plafon|pvc/i.test(q))return[{kode:q.includes("8")?"PF-8MM":"PF-STD",jml:Math.round(1.333*qty*100)/100},{kode:"PF-LST",jml:Math.round(0.333*qty*100)/100}].map(x=>({...x,ket:`Order ${qty}m2 Plafon`}));
+  return[];
+}
+
+function bangunMutasiKronologis(bahanList,txs,resep){
+  mutasiMap={};
+  const manualLogs=JSON.parse(localStorage.getItem(LS_M)||"[]");
+  bahanList.forEach(b=>{
+    let saldo=Number(b.awal)||0;
+    const events=[{w:"Stok Awal",ket:"Saldo Awal Spreadsheet",delta:0,saldo,isAwal:true}];
+    txs.forEach(tx=>{
+      const komp=ekstrakKomponenOrder(tx,resep).find(k=>k.kode.toUpperCase()===b.kode.toUpperCase());
+      if(komp){
+        saldo=Math.max(0,Math.round((saldo-komp.jml)*100)/100);
+        const w=String(tx.Tanggal||"")+(tx.Waktu?" "+tx.Waktu:"");
+        events.push({w:w||"Order Kasir",ket:komp.ket,delta:-komp.jml,saldo});
+      }
+    });
+    manualLogs.filter(m=>m.kode===b.kode).forEach(m=>{
+      saldo=m.isOpname?m.saldo:Math.max(0,Math.round((saldo+m.delta)*100)/100);
+      events.push({w:m.w,ket:m.ket,delta:m.delta,saldo});
+    });
+    mutasiMap[b.kode]=events.reverse();
+  });
+}
+async function syncCloud(manual){
+  const st=document.getElementById("status"),url=getUrl();
+  if(!url){st.textContent="⚠️ URL Google Apps Script belum ada.";render();return;}
+  if(manual)st.textContent="Menarik data dari Sheet...";
+  try{
+    const res=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now()),data=await res.json();
+    const resep=Array.isArray(data.resep)?data.resep:[];if(resep.length)localStorage.setItem(LS_R,JSON.stringify(resep));
+    const txs=Array.isArray(data.transaksi)?data.transaksi:[];
+    let bahan=[];
+    if(Array.isArray(data.bahan)&&data.bahan.length){
+      bahan=data.bahan.map(r=>{
+        const awal=Number(r.Stok_Awal)||0,masuk=Number(r.Stok_Masuk)||0,pakai=Number(r.Stok_Terpakai)||0;
+        const sisa=(r.Sisa_Stok!==""&&r.Sisa_Stok!==undefined)?Number(r.Sisa_Stok):Math.max(0,awal+masuk-pakai);
+        return{kode:String(r.Kode_Bahan||"").trim(),nama:String(r.Nama_Bahan||"").trim(),sat:String(r.Satuan||"").trim(),awal,masuk,pakai,sisa,harga:Number(r.Harga_Beli_Satuan)||0};
+      });
+      localStorage.setItem(LS_B,JSON.stringify(bahan));
+    }
+    bangunMutasiKronologis(bahan,txs,resep);
+    const jam=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    st.textContent=`✅ Terhubung ke Sheet (${txs.length} transaksi) • ${jam}`;
+  }catch(e){
+    st.textContent="Mode Offline (Data lokal)";
+    bangunMutasiKronologis(JSON.parse(localStorage.getItem(LS_B)||"[]"),[],[]);
+  }
+  render();
+}
+
+async function tambahMasuk(){
+  const kode=document.getElementById("selBahan").value,qty=Number(document.getElementById("inQty").value);
+  if(!kode||qty<=0)return alert("Isi jumlah yang valid.");
+  const list=JSON.parse(localStorage.getItem(LS_B)||"[]"),item=list.find(x=>x.kode===kode);if(!item)return;
+  item.masuk=(Number(item.masuk)||0)+qty;item.sisa=Math.round(((Number(item.awal)||0)+item.masuk-(Number(item.pakai)||0))*100)/100;
+  localStorage.setItem(LS_B,JSON.stringify(list));
+  const mLogs=JSON.parse(localStorage.getItem(LS_M)||"[]");
+  mLogs.push({kode:item.kode,w:new Date().toLocaleString("id-ID",{dateStyle:"short",timeStyle:"medium"}),ket:"Belanja / Kulakan Gudang",delta:qty,saldo:item.sisa});
+  localStorage.setItem(LS_M,JSON.stringify(mLogs));
+  openKode=item.kode;document.getElementById("inQty").value="";
+  bangunMutasiKronologis(list,[],[]);render();
+  const url=getUrl();if(url)fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"updateStok",Kode_Bahan:item.kode,Sisa_Stok:item.sisa})}).catch(()=>{});
+}
+
+async function editStok(kode){
+  const list=JSON.parse(localStorage.getItem(LS_B)||"[]"),item=list.find(x=>x.kode===kode);if(!item)return;
+  const v=prompt(`Koreksi sisa stok fisik ${item.nama} (${item.sat}):`,item.sisa);
+  if(v===null||isNaN(Number(v))||Number(v)<0)return;
+  const diff=Math.round((Number(v)-item.sisa)*100)/100;
+  item.sisa=Number(v);localStorage.setItem(LS_B,JSON.stringify(list));
+  const mLogs=JSON.parse(localStorage.getItem(LS_M)||"[]");
+  mLogs.push({kode:item.kode,w:new Date().toLocaleString("id-ID",{dateStyle:"short",timeStyle:"medium"}),ket:"Koreksi Fisik (Opname)",delta:diff,saldo:item.sisa,isOpname:true});
+  localStorage.setItem(LS_M,JSON.stringify(mLogs));
+  bangunMutasiKronologis(list,[],[]);render();
+  const url=getUrl();if(url)fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({action:"updateStok",Kode_Bahan:item.kode,Sisa_Stok:item.sisa})}).catch(()=>{});
+}
+
+function toggleDetail(kode){openKode=(openKode===kode)?"":kode;render();}
+
+function render(){
+  const list=JSON.parse(localStorage.getItem(LS_B)||"[]");
+  const sel=document.getElementById("selBahan");
+  if(list.length&&sel.options.length!==list.length)sel.innerHTML=list.map(b=>`<option value="${b.kode}">${b.nama} (${b.sat})</option>`).join("");
+  const f=list.filter(b=>filterU==="ALL"||b.kode.startsWith(filterU)||(filterU!=="PF"&&b.kode==="AIR-GLN"));
+  document.getElementById("totAset").textContent=rp(f.reduce((a,b)=>a+((Number(b.sisa)||0)*(Number(b.harga)||0)),0));
+  const kritis=f.filter(b=>((Number(b.awal)||0)+(Number(b.masuk)||0))*0.2>=Number(b.sisa)&&((Number(b.awal)||0)+(Number(b.masuk)||0))>0);
+  const al=document.getElementById("alarm");al.style.display=kritis.length?"block":"none";
+  if(kritis.length)al.innerHTML=`<b>🚨 STOK MENIPIS (≤20%):</b> `+kritis.map(k=>`${k.nama} (${k.sisa} ${k.sat})`).join(", ");
+  document.getElementById("tabelStok").innerHTML=f.length?`<table><tr><th>Bahan Baku</th><th class="num">Masuk / Pakai</th><th class="num">Saldo Akhir</th></tr>`+
+    f.map(b=>{
+      const k=((Number(b.awal)||0)+(Number(b.masuk)||0))*0.2>=Number(b.sisa)&&((Number(b.awal)||0)+(Number(b.masuk)||0))>0;
+      const isOpen=openKode===b.kode,sub=mutasiMap[b.kode]||[];
+      let h=`<tr class="row-main ${isOpen?'row-open':''}" onclick="toggleDetail('${b.kode}')"><td><b>${isOpen?'▼':'▶'} ${b.nama}</b> <small style="color:#64748b">(${b.kode})</small><br><small style="color:#64748b">Awal: ${b.awal} ${b.sat} • @ ${rp(b.harga)}</small></td><td class="num"><span style="color:#15803d">+${b.masuk}</span><br><span style="color:#dc2626">-${b.pakai}</span></td><td class="num"><span class="${k?'kritis':'aman'}">${b.sisa} ${b.sat}</span><br><span class="rp">${rp((Number(b.sisa)||0)*(Number(b.harga)||0))}</span></td></tr>`;
+      if(isOpen){
+        h+=`<tr><td colspan="3" class="sub-wrap"><div class="sub-head"><span>📋 MUTASI STOK: ${b.nama.toUpperCase()}</span><button class="btn-sm" onclick="event.stopPropagation();editStok('${b.kode}')">✏️ Edit Stok</button></div><table class="sub-tbl"><tr><th>Waktu & Keterangan</th><th class="num">Mutasi</th><th class="num">Saldo Akhir</th></tr>`+
+          sub.map(l=>{
+            const d=Number(l.delta)||0,nRp=Math.round(Math.abs(d)*(Number(b.harga)||0)),sRp=Math.round((Number(l.saldo)||0)*(Number(b.harga)||0));
+            const mutTxt=l.isAwal?`<span style="color:#64748b">Saldo Awal</span>`:`<b style="color:${d>=0?'#15803d':'#dc2626'}">${d>=0?'+':''}${d} ${b.sat}</b><br><small style="color:${d>=0?'#15803d':'#dc2626'}">${d>=0?'+':'-'}${rp(nRp)}</small>`;
+            return`<tr><td><b>${l.w}</b><br><small style="color:#64748b">${l.ket}</small></td><td class="num">${mutTxt}</td><td class="num"><b>${l.saldo} ${b.sat}</b><br><span class="rp">${rp(sRp)}</span></td></tr>`;
+          }).join("")+`</table></td></tr>`;
+      }
+      return h;
+    }).join("")+`</table>`:`<small style="color:#64748b">Belum ada data. Tekan Sync.</small>`;
+}
+
+document.querySelectorAll("#tabs .pil").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs .pil").forEach(x=>x.classList.remove("aktif"));b.classList.add("aktif");filterU=b.dataset.u;openKode="";render();});
+bangunMutasiKronologis(JSON.parse(localStorage.getItem(LS_B)||"[]"),[],[]);
+render();syncCloud(true);setInterval(()=>syncCloud(false),15000);
+</script>
+</body>
+</html>
