@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Keuangan Standar & BOM - SirGayo</title>
+  <title>Laporan Keuangan Standar & BOM - Mitra</title>
   <style>
     body{font-family:system-ui,-apple-system,sans-serif;margin:0;background:#f1f5f9;color:#0f172a;padding-bottom:40px}
     .hdr{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
@@ -37,10 +37,10 @@
   <div class="bar-filter" id="filterEntitas">
     <button class="pil aktif" data-ent="ALL">Semua Usaha</button>
     <button class="pil" data-ent="Pribadi">Pribadi</button>
-    <button class="pil" data-ent="SirGayo Coffee">SirGayo Coffee</button>
-    <button class="pil" data-ent="SirGayo Marinasi">SirGayo Marinasi</button>
-    <button class="pil" data-ent="Deplafon">Deplafon</button>
-    <button class="pil" data-ent="DBA">DBA</button>
+    <button class="pil" data-ent="Usaha-1">Usaha-1</button>
+    <button class="pil" data-ent="Usaha-2">Usaha-2</button>
+    <button class="pil" data-ent="Usaha-3">Usaha-3</button>
+    <button class="pil" data-ent="Proyek">Proyek</button>
   </div>
   <div class="tabs">
     <button class="tab aktif" data-tab="keu">Laporan Keuangan</button>
@@ -65,7 +65,7 @@
     </div>
     <div id="sec-bom" class="seksi hidden">
       <div class="kartu"><h2>Kartu Stok Bahan Baku (Otomatis via BOM)</h2><div id="boxStok"></div></div>
-      <div class="kartu"><h2>Master BOM & HPP (Coffee, Marinasi, Deplafon)</h2><div id="boxBom"></div></div>
+      <div class="kartu"><h2>Master BOM & HPP Produk</h2><div id="boxBom"></div></div>
     </div>
     <div id="sec-crm" class="seksi hidden">
       <div class="kartu">
@@ -80,15 +80,11 @@
     </div>
   </div>
   <script src="laporan.js"></script>
-   
   <script src="hpp.js"></script>
-  
   <script src="pribadi.js"></script>
   <script src="grafik-pribadi.js"></script>
   <script src="neraca.js"></script>
-
   <script src="setup-mitra.js"></script>
   <script src="./akses.js"></script>
-
 </body>
 </html>
