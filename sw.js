@@ -1,4 +1,4 @@
-const CACHE_NAME = "jurnal-sirgayo-v28";
+const CACHE_NAME = "jurnal-sirgayo-v1";
 
 const ASSETS = [
   "./",
@@ -15,7 +15,8 @@ const ASSETS = [
   "./laporan.js",
   "./grafik-pribadi.js",
   "./neraca.js",
-  "./stok.js"
+  "./stok.js",
+  "./setup-mitra.js"
   
 ];
 
