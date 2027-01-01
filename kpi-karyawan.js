@@ -100,7 +100,8 @@
     const lama = document.getElementById("modalKpiMitra");
     if (lama) lama.remove();
     const d = getKpiData();
-    const auth = (window.MITRA_AUTH && window.MITRA_AUTH.getAuth()) || { role: "Staf", isOwner: false };
+       const auth = (window.MITRA_AUTH && typeof window.MITRA_AUTH.getAuth === "function" ? window.MITRA_AUTH.getAuth() : { role: (localStorage.getItem("mitra_active_role") || "OWNER"), isOwner: true });
+
 
     const m = document.createElement("div");
     m.id = "modalKpiMitra";
