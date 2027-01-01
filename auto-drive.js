@@ -1,7 +1,26 @@
-/* auto-drive.js - Aktivasi Database 17 Tab Otomatis di Google Drive Mitra (1-Klik) */
+/* auto-drive.js - Aktivasi Database 17 Tab Otomatis di Google Drive Mitra (1-Klik & Magic Link) */
 (function () {
+  function tangkapMagicLink() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const gasParam = (params.get("gas") || "").trim();
+      if (gasParam && gasParam.indexOf("exec") > 0) {
+        const cleanGas = gasParam.split("?")[0];
+        localStorage.setItem("sg_pribadi_url", cleanGas);
+        localStorage.setItem("mitra_master_gas", cleanGas);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        return cleanGas;
+      }
+    } catch (e) {}
+    return "";
+  }
+
   function getMasterGasUrl() {
-    const kunci = ["sg_pribadi_url", "sirgayo_gas_url", "gasUrl", "urlAppsScript"];
+    const dariUrl = tangkapMagicLink();
+    if (dariUrl) return dariUrl;
+    const kunci = ["mitra_master_gas", "sg_pribadi_url", "sirgayo_gas_url", "gasUrl", "urlAppsScript"];
     for (let i = 0; i < kunci.length; i++) {
       const val = (localStorage.getItem(kunci[i]) || "").trim();
       if (val && val.indexOf("exec") > 0) return val.split("?")[0];
@@ -10,7 +29,9 @@
   }
 
   function pasangPanelAutoDrive() {
+    getMasterGasUrl();
     if (document.getElementById("panelAutoDriveMitra")) return;
+
     const savedSsId = localStorage.getItem("mitra_drive_ss_id") || "";
     const savedNama = localStorage.getItem("mitra_nama_bisnis") || "";
     const sheetUrl = ["https:/", "docs" + "." + "google" + "." + "com", "spreadsheets", "d", savedSsId].join("/");
@@ -46,7 +67,7 @@
         if (!masterUrl) {
           masterUrl = (prompt("Tempelkan URL Web App (/exec) Master satu kali saja:") || "").trim().split("?")[0];
           if (!masterUrl) return;
-          localStorage.setItem("sg_pribadi_url", masterUrl);
+          localStorage.setItem("mitra_master_gas", masterUrl);
         }
 
         const st = document.getElementById("statusAutoDrive");
@@ -77,6 +98,7 @@
     }
   }
 
+  tangkapMagicLink();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pasangPanelAutoDrive);
   else pasangPanelAutoDrive();
 })();
