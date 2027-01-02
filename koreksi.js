@@ -71,25 +71,38 @@
     if (!paket) return alert("Data transaksi tidak ditemukan.");
     const teks = (kartu.innerText || kartu.textContent || "").replace(/✏️\s*Koreksi|🗑️\s*Hapus/g, "").toLowerCase();
     const angkaKartu = teks.replace(/\D/g, "");
-    const idx = paket.daftar.findIndex(x => {
+    let idx = paket.daftar.findIndex(x => {
       const ket = String(x.keterangan || x.Keterangan || "").trim().toLowerCase();
       const nom = String(Number(x.nominal || x.Nominal || 0));
-      return (ket.length >= 2 && teks.includes(ket)) || (Number(nom) > 0 && angkaKartu.includes(nom));
+      return (ket.length >= 2 && teks.includes(ket)) && (Number(nom) === 0 || angkaKartu.includes(nom));
     });
+    if (idx === -1) {
+      idx = paket.daftar.findIndex(x => {
+        const ket = String(x.keterangan || x.Keterangan || "").trim().toLowerCase();
+        return ket.length >= 2 && teks.includes(ket);
+      });
+    }
     if (idx === -1) return alert("Baris transaksi tidak cocok.");
 
     const item = paket.daftar[idx];
     const idTx = item.id || item.ID || "";
-    const urlGas = localStorage.getItem("gasUrl") || localStorage.getItem("urlAppsScript") || "";
+    const urlGas = (localStorage.getItem("sg_pribadi_url") || localStorage.getItem("gasUrl") || "").trim();
 
     naikkanKeFormInput(item);
     paket.daftar.splice(idx, 1);
     localStorage.setItem(paket.kunci, JSON.stringify(paket.daftar));
+    try {
+      const cloud = JSON.parse(localStorage.getItem("sirgayo_cloud_transaksi") || "[]");
+      if (Array.isArray(cloud) && idTx) {
+        localStorage.setItem("sirgayo_cloud_transaksi", JSON.stringify(cloud.filter(c => String(c.id || c.ID || "") !== String(idTx))));
+      }
+    } catch (e) {}
     if (urlGas && idTx) fetch(urlGas, { method: "POST", body: JSON.stringify({ action: "delete", id: idTx }) }).catch(() => {});
     if (typeof renderRiwayat === "function") renderRiwayat();
     if (typeof hitungRingkasanKas === "function") hitungRingkasanKas();
   };
 
+  
   setInterval(() => {
     const wadah = document.getElementById("listRiwayat");
     if (!wadah) return;
