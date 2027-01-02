@@ -15,9 +15,12 @@ window.GRAFIK_PRIBADI = {
 
     kumpulkanDataPribadi: function () {
     const semua = typeof ambilSemuaTransaksi === "function" ? ambilSemuaTransaksi() : [];
-    const dataPrib = semua.filter(function (tx) {
-      return String(tx.entitas || tx.Entitas || "").trim() === "Pribadi";
+       const dataPrib = semua.filter(function (tx) {
+      const cocokEnt = String(tx.entitas || tx.Entitas || "").trim() === "Pribadi";
+      const cocokTgl = typeof window.lolosFilterPeriode === "function" ? window.lolosFilterPeriode(tx) : true;
+      return cocokEnt && cocokTgl;
     });
+
 
     const mapKat = {};
     let total = 0;
