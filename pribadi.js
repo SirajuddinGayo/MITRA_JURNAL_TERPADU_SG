@@ -412,7 +412,8 @@ window.tebakPosAkuntansiPribadi = function (tipe, kat, sub) {
     if (!isPribadi) return;
 
     const semua = typeof ambilSemuaTransaksi === "function" ? ambilSemuaTransaksi() : [];
-    const dataPrib = semua.filter(x => String(x.entitas || x.Entitas || "").trim() === "Pribadi");
+        const dataPrib = semua.filter(x => String(x.entitas || x.Entitas || "").trim() === "Pribadi" && (typeof window.lolosFilterPeriode !== "function" || window.lolosFilterPeriode(x)));
+
     const rpFmt = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
 
     const rekapKat = {};
@@ -511,7 +512,9 @@ window.tebakPosAkuntansiPribadi = function (tipe, kat, sub) {
       tbl.insertAdjacentElement("afterend", p);
     }
     const list = (typeof ambilSemuaTransaksi === "function" ? ambilSemuaTransaksi() : []).filter(tx => {
-      if (String(tx.entitas || tx.Entitas || "").trim() !== "Pribadi") return false;
+            if (String(tx.entitas || tx.Entitas || "").trim() !== "Pribadi") return false;
+      if (typeof window.lolosFilterPeriode === "function" && !window.lolosFilterPeriode(tx)) return false;
+
       const j = String(tx.jenis || tx.Jenis || "").toLowerCase();
       const k = String(tx.keterangan || tx.Keterangan || "");
       const m = k.match(/^\[(.*?)\s*-\s*(.*?)\]/);
