@@ -265,7 +265,12 @@ window.NERACA_APP = {
 
     const ent = typeof entitasAktif !== "undefined" ? entitasAktif : "ALL";
     const semua = typeof ambilSemuaTransaksi === "function" ? ambilSemuaTransaksi() : [];
-    const data = ent === "ALL" ? semua : semua.filter(function (x) { return (x.entitas || x.Entitas || "") === ent; });
+        const data = semua.filter(function (x) {
+      const cocokEnt = ent === "ALL" || (x.entitas || x.Entitas || "") === ent;
+      const cocokTgl = typeof window.lolosFilterPeriode === "function" ? window.lolosFilterPeriode(x) : true;
+      return cocokEnt && cocokTgl;
+    });
+
 
     let totPend = 0, totHppBeban = 0, prive = 0, beliAsetBaru = 0;
     data.forEach(function (tx) {
