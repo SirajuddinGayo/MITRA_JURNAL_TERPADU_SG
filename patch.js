@@ -148,22 +148,7 @@
   };
 
 
-  function pasangTombolRiwayat() {
-    const wadah = document.getElementById("listRiwayat");
-    if (!wadah) return;
-    Array.from(wadah.children).forEach(kartu => {
-      if (kartu.querySelector(".btn-koreksi-patch") || (kartu.textContent || "").trim().length < 5) return;
-      const b1 = document.createElement("button");
-      b1.type = "button"; b1.className = "btn-koreksi-patch"; b1.textContent = "✏️ Koreksi";
-      b1.style.cssText = "margin-top:6px;padding:4px 10px;font-size:12px;border:1px solid #2563eb;background:#eff6ff;color:#1d4ed8;border-radius:6px;cursor:pointer;";
-      b1.onclick = () => window.aksiRiwayat(kartu.innerText || kartu.textContent, "edit");
-      const b2 = document.createElement("button");
-      b2.type = "button"; b2.textContent = "🗑️ Hapus";
-      b2.style.cssText = "margin-top:6px;margin-left:6px;padding:4px 10px;font-size:12px;border:1px solid #dc2626;background:#fef2f2;color:#b91c1c;border-radius:6px;cursor:pointer;";
-      b2.onclick = () => window.aksiRiwayat(kartu.innerText || kartu.textContent, "hapus");
-      kartu.append(b1, b2);
-    });
-  }
+  
 
   document.addEventListener("DOMContentLoaded", () => {
     pasangPilKategoriDanLink();
