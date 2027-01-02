@@ -105,3 +105,69 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pasangPanelPilihanMitra);
   else pasangPanelPilihanMitra();
 })();
+
+
+/* UI Ringkas: Hapus Kotak Non-BOM, Nominal Besar Kontras & Lupa Password Owner */
+(function () {
+  function rapikanLayarUtama() {
+    // 1. Sembunyikan kolom Produk BOM, Qty, dan kotak peringatan kuning Non-BOM
+    const selProd = document.getElementById("revProduk");
+    if (selProd && selProd.parentElement) selProd.parentElement.style.display = "none";
+
+    const inpQty = document.getElementById("revQty");
+    if (inpQty && inpQty.parentElement) inpQty.parentElement.style.display = "none";
+
+    document.querySelectorAll("div, span, p").forEach(el => {
+      if (el.children.length <= 2 && /Non-BOM:\s*Tidak\s*memotong/i.test(el.textContent || "")) {
+        el.style.display = "none";
+      }
+    });
+
+    // 2. Perbesar & buat kontras kolom Nominal (Rp)
+    const inpNom = document.getElementById("revNominal");
+    if (inpNom && !inpNom.dataset.styled) {
+      inpNom.dataset.styled = "1";
+      if (inpNom.parentElement && inpNom.parentElement.parentElement) {
+        inpNom.parentElement.parentElement.style.display = "block";
+      }
+      inpNom.style.cssText = "width:100%;padding:12px 14px;font-size:22px;font-weight:900;color:#1e3a8a;background:#eff6ff;border:2px solid #2563eb;border-radius:10px;letter-spacing:0.5px;";
+      const lblNom = inpNom.parentElement ? inpNom.parentElement.querySelector("label") : null;
+      if (lblNom) {
+        lblNom.style.cssText = "font-size:13px;font-weight:800;color:#1e3a8a;margin-bottom:5px;display:block;";
+        lblNom.textContent = "💰 Nominal Transaksi (Rp)";
+      }
+    }
+
+    // 3. Tambahkan tombol Lupa Password Owner di layar login
+    const btnOwner = document.getElementById("btnLoginOwner");
+    if (btnOwner && !document.getElementById("btnLupaPassOwner")) {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "margin-top:6px;text-align:right;";
+      wrap.innerHTML = `<button type="button" id="btnLupaPassOwner" style="background:none;border:none;color:#1d4ed8;font-size:11.5px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;">❓ Lupa Password?</button>`;
+      btnOwner.parentElement.insertAdjacentElement("afterend", wrap);
+
+      document.getElementById("btnLupaPassOwner").onclick = () => {
+        const pilihan = prompt(
+          "PEMULIHAN PASSWORD OWNER:\n\n" +
+          "• Ketik kode darurat RESET-SG untuk mengembalikan password ke bawaan (abc123)\n" +
+          "• Atau ketik WA untuk menghubungi Admin (081233456699)"
+        );
+        if (!pilihan) return;
+        const p = pilihan.trim().toUpperCase();
+        if (p === "RESET-SG") {
+          localStorage.setItem("mitra_owner_pass_v2", "abc123");
+          alert("✅ Password Owner berhasil direset ke: abc123\nSilakan masuk menggunakan password tersebut.");
+        } else if (p === "WA") {
+          const waLink = ["https:/", "wa" + "." + "me", "6281233456699"].join("/");
+          window.open(waLink + "?text=" + encodeURIComponent("Halo Admin, saya lupa password Owner aplikasi Jurnal Usaha Terpadu. Mohon bantuannya."), "_blank");
+        } else {
+          alert("Kode tidak dikenali. Ketik RESET-SG atau WA.");
+        }
+      };
+    }
+  }
+
+  setInterval(rapikanLayarUtama, 400);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rapikanLayarUtama);
+  else rapikanLayarUtama();
+})();
