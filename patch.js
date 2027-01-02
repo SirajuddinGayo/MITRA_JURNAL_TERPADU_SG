@@ -97,33 +97,56 @@
     if (targetScroll.focus) targetScroll.focus();
   }
 
+    function hapusDariCloudDanSheets(idTx) {
+    if (!idTx) return;
+    try {
+      const cloud = JSON.parse(localStorage.getItem("sirgayo_cloud_transaksi") || "[]");
+      if (Array.isArray(cloud) && cloud.length > 0) {
+        const sisa = cloud.filter(c => String(c.id || c.ID || "") !== String(idTx));
+        localStorage.setItem("sirgayo_cloud_transaksi", JSON.stringify(sisa));
+      }
+    } catch (e) {}
+
+    const urlGas = (localStorage.getItem("sg_pribadi_url") || localStorage.getItem("gasUrl") || "").trim();
+    if (urlGas) {
+      fetch(urlGas, {
+        method: "POST",
+        body: JSON.stringify({ action: "delete", id: idTx })
+      }).catch(() => {});
+    }
+  }
+
   window.aksiRiwayat = function (teksKartu, mode) {
     const paket = cariPaket();
     if (!paket) return alert("Data lokal tidak ditemukan.");
     const bersih = teksKartu.replace(/✏️\s*Koreksi|🗑️\s*Hapus/g, "").toLowerCase();
-    const angkaKartu = parseInt(bersih.replace(/\D/g, ""), 10) || 0;
+    const angkaKartu = bersih.replace(/\D/g, "");
     const idx = paket.daftar.findIndex(x => {
       const ket = String(x.keterangan || x.Keterangan || "").trim().toLowerCase();
-      const nom = Number(x.nominal || x.Nominal || 0);
-      return (ket.length >= 2 && bersih.includes(ket)) || (nom > 0 && String(angkaKartu).includes(String(nom)));
+      const nom = String(Number(x.nominal || x.Nominal || 0));
+      return (ket.length >= 2 && bersih.includes(ket)) && (Number(nom) === 0 || angkaKartu.includes(nom));
     });
-    if (idx === -1) return alert("Transaksi tidak cocok.");
-    const item = paket.daftar[idx];
+    const idxFinal = idx !== -1 ? idx : paket.daftar.findIndex(x => {
+      const ket = String(x.keterangan || x.Keterangan || "").trim().toLowerCase();
+      return ket.length >= 2 && bersih.includes(ket);
+    });
+    if (idxFinal === -1) return alert("Transaksi tidak cocok.");
+    const item = paket.daftar[idxFinal];
     const idTx = item.id || item.ID || "";
-    const urlGas = localStorage.getItem("gasUrl") || localStorage.getItem("urlAppsScript") || "";
     if (mode === "hapus") {
       if (!confirm("Hapus transaksi: " + (item.keterangan || item.Keterangan || "") + "?")) return;
-      paket.daftar.splice(idx, 1);
-      if (urlGas && idTx) fetch(urlGas, { method: "POST", body: JSON.stringify({ action: "delete", id: idTx }) }).catch(() => {});
+      paket.daftar.splice(idxFinal, 1);
+      hapusDariCloudDanSheets(idTx);
     } else {
       muatKeFormAtas(item);
-      paket.daftar.splice(idx, 1);
-      if (urlGas && idTx) fetch(urlGas, { method: "POST", body: JSON.stringify({ action: "delete", id: idTx }) }).catch(() => {});
+      paket.daftar.splice(idxFinal, 1);
+      hapusDariCloudDanSheets(idTx);
     }
     localStorage.setItem(paket.kunci, JSON.stringify(paket.daftar));
     if (typeof renderRiwayat === "function") renderRiwayat();
     if (typeof hitungRingkasanKas === "function") hitungRingkasanKas();
   };
+
 
   function pasangTombolRiwayat() {
     const wadah = document.getElementById("listRiwayat");
