@@ -22,6 +22,7 @@ let entitasAktif = "ALL";
 window.periodeLaporanAktif = "ALL";
 window.tglMulaiCustom = "";
 window.tglAkhirCustom = "";
+window.tahunLaporanTerpilih = String(new Date().getFullYear());
 
 function parseTanggalTransaksi(raw) {
   if (!raw) return null;
@@ -47,6 +48,8 @@ window.lolosFilterPeriode = function (tx) {
 
   if (mode === "HARI") return tglTx.getTime() === hariIni.getTime();
   if (mode === "BULAN") return tglTx.getFullYear() === hariIni.getFullYear() && tglTx.getMonth() === hariIni.getMonth();
+    if (mode === "PILIH_TAHUN") return String(tglTx.getFullYear()) === String(window.tahunLaporanTerpilih);
+
   if (mode === "TAHUN") return tglTx.getFullYear() === hariIni.getFullYear();
   if (mode === "MINGGU") {
     const tujuhHariLalu = new Date(hariIni.getTime() - 6 * 24 * 60 * 60 * 1000);
@@ -259,6 +262,30 @@ function renderCrm() {
 
 document.querySelectorAll("#filterEntitas .pil").forEach(btn => { btn.onclick = () => { document.querySelectorAll("#filterEntitas .pil").forEach(b => b.classList.remove("aktif")); btn.classList.add("aktif"); entitasAktif = btn.dataset.ent; hitungLaporan(); renderStokDanBom(); }; });
 document.querySelectorAll(".tabs .tab").forEach(btn => { btn.onclick = () => { document.querySelectorAll(".tabs .tab").forEach(b => b.classList.remove("aktif")); document.querySelectorAll(".seksi").forEach(s => s.classList.add("hidden")); btn.classList.add("aktif"); document.getElementById("sec-" + btn.dataset.tab).classList.remove("hidden"); }; });
+function renderPilihanTahunDinamis() {
+  const box = document.getElementById("boxPilihTahun");
+  if (!box) return;
+  const setTahun = new Set(["2026", "2027", String(new Date().getFullYear())]);
+  ambilSemuaTransaksi().forEach(tx => {
+    const d = parseTanggalTransaksi(tx.tanggal || tx.Tanggal || tx.waktu || tx.Waktu || tx.date);
+    if (d) setTahun.add(String(d.getFullYear()));
+  });
+  const daftarTahun = Array.from(setTahun).sort();
+  box.innerHTML = '<span style="font-size:11px;font-weight:700;color:#0369a1;">Pilih Tahun:</span>' +
+    daftarTahun.map(th => {
+      const aktif = String(window.tahunLaporanTerpilih) === th;
+      return '<button type="button" data-th="' + th + '" style="padding:5px 12px;border-radius:8px;border:1px solid #0284c7;background:' + (aktif ? '#0284c7' : '#fff') + ';color:' + (aktif ? '#fff' : '#0369a1') + ';font-size:12px;font-weight:700;cursor:pointer;">' + th + '</button>';
+    }).join("");
+
+  box.querySelectorAll("button[data-th]").forEach(b => {
+    b.onclick = () => {
+      window.tahunLaporanTerpilih = b.dataset.th;
+      renderPilihanTahunDinamis();
+      hitungLaporan();
+    };
+  });
+}
+
 document.querySelectorAll("#filterPeriode .pil-waktu").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll("#filterPeriode .pil-waktu").forEach(b => {
@@ -274,7 +301,16 @@ document.querySelectorAll("#filterPeriode .pil-waktu").forEach(btn => {
 
     window.periodeLaporanAktif = btn.dataset.p;
     const boxCustom = document.getElementById("boxCustomTanggal");
+    const boxTahun = document.getElementById("boxPilihTahun");
     if (boxCustom) boxCustom.style.display = (window.periodeLaporanAktif === "CUSTOM") ? "flex" : "none";
+    if (boxTahun) {
+      if (window.periodeLaporanAktif === "PILIH_TAHUN") {
+        boxTahun.style.display = "flex";
+        renderPilihanTahunDinamis();
+      } else {
+        boxTahun.style.display = "none";
+      }
+    }
     if (window.periodeLaporanAktif !== "CUSTOM") hitungLaporan();
   };
 });
@@ -284,6 +320,7 @@ function terapkanTanggalCustom() {
   window.tglAkhirCustom = document.getElementById("tglAkhirLap").value;
   hitungLaporan();
 }
+
 
 
 hitungLaporan(); renderStokDanBom(); renderCrm(); muatDataLengkapDariSheet();
