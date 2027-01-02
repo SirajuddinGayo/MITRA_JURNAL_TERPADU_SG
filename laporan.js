@@ -19,6 +19,39 @@ const MASTER_BOM_DEFAULT = [
 ];
 
 let entitasAktif = "ALL";
+window.periodeLaporanAktif = "ALL";
+window.tglMulaiCustom = "";
+window.tglAkhirCustom = "";
+
+function lolosFilterPeriode(tx) {
+  const mode = window.periodeLaporanAktif || "ALL";
+  if (mode === "ALL") return true;
+
+  const rawTgl = String(tx.tanggal || tx.Tanggal || "").slice(0, 10);
+  if (!rawTgl || rawTgl.length < 10) return false;
+
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const dd = String(now.getDate()).padStart(2, "0");
+  const hariIni = yyyy + "-" + mm + "-" + dd;
+
+  if (mode === "HARI") return rawTgl === hariIni;
+  if (mode === "BULAN") return rawTgl.startsWith(yyyy + "-" + mm);
+  if (mode === "TAHUN") return rawTgl.startsWith(String(yyyy));
+  if (mode === "MINGGU") {
+    const lalu = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
+    const tglLalu = lalu.getFullYear() + "-" + String(lalu.getMonth() + 1).padStart(2, "0") + "-" + String(lalu.getDate()).padStart(2, "0");
+    return rawTgl >= tglLalu && rawTgl <= hariIni;
+  }
+  if (mode === "CUSTOM") {
+    if (window.tglMulaiCustom && rawTgl < window.tglMulaiCustom) return false;
+    if (window.tglAkhirCustom && rawTgl > window.tglAkhirCustom) return false;
+    return true;
+  }
+  return true;
+}
+
 const rp = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
 const getGasUrl = () => {
   for (let i = 0; i < localStorage.length; i++) {
@@ -86,7 +119,11 @@ function simpanSaldoAwal() {
 
 function hitungLaporan() {
   const semua = ambilSemuaTransaksi();
-  const data = entitasAktif === "ALL" ? semua : semua.filter(x => (x.entitas || x.Entitas || "") === entitasAktif);
+    const data = semua.filter(x => {
+    const cocokEnt = entitasAktif === "ALL" || (x.entitas || x.Entitas || "") === entitasAktif;
+    return cocokEnt && lolosFilterPeriode(x);
+  });
+
   const pos = { "Pendapatan Usaha": 0, "Pendapatan Lain-lain": 0, "Harga Pokok Penjualan (HPP)": 0, "Beban Gaji & Upah": 0, "Beban Utilitas (Listrik/Air/Gas)": 0, "Beban Sewa Tempat & Alat": 0, "Beban Pemasaran & Lokapasar": 0, "Beban Operasional Lainnya": 0, "Prive / Penarikan Pemilik": 0 };
   data.forEach(tx => { const a = klasifikasiAkun(tx); pos[a] = (pos[a] || 0) + Number(tx.nominal || tx.Nominal || 0); });
   const totPend = pos["Pendapatan Usaha"] + pos["Pendapatan Lain-lain"], labaKotor = totPend - pos["Harga Pokok Penjualan (HPP)"];
@@ -211,4 +248,31 @@ function renderCrm() {
 
 document.querySelectorAll("#filterEntitas .pil").forEach(btn => { btn.onclick = () => { document.querySelectorAll("#filterEntitas .pil").forEach(b => b.classList.remove("aktif")); btn.classList.add("aktif"); entitasAktif = btn.dataset.ent; hitungLaporan(); renderStokDanBom(); }; });
 document.querySelectorAll(".tabs .tab").forEach(btn => { btn.onclick = () => { document.querySelectorAll(".tabs .tab").forEach(b => b.classList.remove("aktif")); document.querySelectorAll(".seksi").forEach(s => s.classList.add("hidden")); btn.classList.add("aktif"); document.getElementById("sec-" + btn.dataset.tab).classList.remove("hidden"); }; });
+document.querySelectorAll("#filterPeriode .pil-waktu").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#filterPeriode .pil-waktu").forEach(b => {
+      b.classList.remove("aktif");
+      b.style.background = "#fff";
+      b.style.color = "#334155";
+      b.style.borderColor = "#cbd5e1";
+    });
+    btn.classList.add("aktif");
+    btn.style.background = "#0284c7";
+    btn.style.color = "#fff";
+    btn.style.borderColor = "#0284c7";
+
+    window.periodeLaporanAktif = btn.dataset.p;
+    const boxCustom = document.getElementById("boxCustomTanggal");
+    if (boxCustom) boxCustom.style.display = (window.periodeLaporanAktif === "CUSTOM") ? "flex" : "none";
+    if (window.periodeLaporanAktif !== "CUSTOM") hitungLaporan();
+  };
+});
+
+function terapkanTanggalCustom() {
+  window.tglMulaiCustom = document.getElementById("tglMulaiLap").value;
+  window.tglAkhirCustom = document.getElementById("tglAkhirLap").value;
+  hitungLaporan();
+}
+
+
 hitungLaporan(); renderStokDanBom(); renderCrm(); muatDataLengkapDariSheet();
