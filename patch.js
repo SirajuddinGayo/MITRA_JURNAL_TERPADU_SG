@@ -1,4 +1,4 @@
-/* patch.js - Jembatan Laporan, Pil Kategori SAK EMKM, Koreksi ke Form Atas & Hapus */
+/* patch.js - Jembatan LaporasetInterval(pasangTombolRiwayat, 1000)n, Pil Kategori SAK EMKM, Koreksi ke Form Atas & Hapus */
 (function () {
   const DAFTAR_AKUN = [
     "Pendapatan Usaha", "Pendapatan Lain-lain", "Harga Pokok Penjualan (HPP)",
@@ -169,6 +169,6 @@
     pasangPilKategoriDanLink();
     const el = document.getElementById("revMentah");
     if (el) { el.addEventListener("input", sinkronInput); el.addEventListener("change", sinkronInput); }
-    setInterval(pasangTombolRiwayat, 1000);
+ 
   });
 })();
