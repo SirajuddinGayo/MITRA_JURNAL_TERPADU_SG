@@ -852,7 +852,7 @@ function sinkronTampilanAtas() {
   document.querySelectorAll(".pil-ent").forEach(btn => {
     btn.classList.toggle("aktif", btn.getAttribute("data-ent") === ent);
   });
-  const boxProyek = document.getElementById("barPilProyek");
+  
   const boxSub = document.getElementById("boxSubProyek");
   const isProyek = (ent === "Proyek");
   if (boxProyek) boxProyek.style.display = isProyek ? "block" : "none";
