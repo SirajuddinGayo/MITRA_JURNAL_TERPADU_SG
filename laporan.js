@@ -23,34 +23,45 @@ window.periodeLaporanAktif = "ALL";
 window.tglMulaiCustom = "";
 window.tglAkhirCustom = "";
 
-function lolosFilterPeriode(tx) {
+function parseTanggalTransaksi(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  const mIso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (mIso) return new Date(Number(mIso[1]), Number(mIso[2]) - 1, Number(mIso[3]));
+  const mId = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (mId) return new Date(Number(mId[3]), Number(mId[2]) - 1, Number(mId[1]));
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return null;
+}
+
+window.lolosFilterPeriode = function (tx) {
   const mode = window.periodeLaporanAktif || "ALL";
   if (mode === "ALL") return true;
 
-  const rawTgl = String(tx.tanggal || tx.Tanggal || "").slice(0, 10);
-  if (!rawTgl || rawTgl.length < 10) return false;
+  const tglTx = parseTanggalTransaksi(tx.tanggal || tx.Tanggal || tx.waktu || tx.Waktu || tx.date);
+  if (!tglTx) return false;
 
   const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth() + 1).padStart(2, "0");
-  const dd = String(now.getDate()).padStart(2, "0");
-  const hariIni = yyyy + "-" + mm + "-" + dd;
+  const hariIni = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  if (mode === "HARI") return rawTgl === hariIni;
-  if (mode === "BULAN") return rawTgl.startsWith(yyyy + "-" + mm);
-  if (mode === "TAHUN") return rawTgl.startsWith(String(yyyy));
+  if (mode === "HARI") return tglTx.getTime() === hariIni.getTime();
+  if (mode === "BULAN") return tglTx.getFullYear() === hariIni.getFullYear() && tglTx.getMonth() === hariIni.getMonth();
+  if (mode === "TAHUN") return tglTx.getFullYear() === hariIni.getFullYear();
   if (mode === "MINGGU") {
-    const lalu = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
-    const tglLalu = lalu.getFullYear() + "-" + String(lalu.getMonth() + 1).padStart(2, "0") + "-" + String(lalu.getDate()).padStart(2, "0");
-    return rawTgl >= tglLalu && rawTgl <= hariIni;
+    const tujuhHariLalu = new Date(hariIni.getTime() - 6 * 24 * 60 * 60 * 1000);
+    return tglTx >= tujuhHariLalu && tglTx <= hariIni;
   }
   if (mode === "CUSTOM") {
-    if (window.tglMulaiCustom && rawTgl < window.tglMulaiCustom) return false;
-    if (window.tglAkhirCustom && rawTgl > window.tglAkhirCustom) return false;
+    const dMulai = parseTanggalTransaksi(window.tglMulaiCustom);
+    const dAkhir = parseTanggalTransaksi(window.tglAkhirCustom);
+    if (dMulai && tglTx < dMulai) return false;
+    if (dAkhir && tglTx > dAkhir) return false;
     return true;
   }
   return true;
-}
+};
+
 
 const rp = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
 const getGasUrl = () => {
