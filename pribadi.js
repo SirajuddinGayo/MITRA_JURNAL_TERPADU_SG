@@ -1,22 +1,22 @@
 /* pribadi.js Bagian 1 - Master Kategori Pribadi & Tebak Pintar Akuntansi/Neraca */
 window.MASTER_PRIBADI = {
   keluar: {
-    "Papa": ["Untuk Kesehatan", "Untuk Penampilan", "Untuk Pekerjaan", "Untuk Pergaulan", "Jajan", "Pengeluaran Lainnya"],
-    "Mama": ["Untuk Kesehatan", "Untuk Penampilan", "Untuk Pekerjaan", "Untuk Pergaulan", "Jajan", "Pengeluaran Lainnya"],
-    "Frydo": ["Untuk Karir", "Kesehatan", "Keluarganya", "Lainnya"],
-    "Win": ["Untuk Karir", "Kesehatan", "Keluarganya", "Lainnya"],
-    "Yola": ["Sekolah", "Les", "Jajan", "Peralatan Sekolah", "Perawatan Tubuh & Wajah", "Baju", "Aksesoris", "Lainnya"],
-    "Dinda": ["Sekolah", "Les", "Jajan", "Peralatan Sekolah", "Perawatan Tubuh & Wajah", "Baju", "Aksesoris", "Lainnya"],
-    "Rumah Sei Rotan": ["Listrik/Air/Internet", "Perawatan/Perbaikan Rumah", "Pajak/PBB/Iuran", "Perabot/Aset Rumah"],
-    "Rumah Perjuangan": ["Listrik/Air/Internet", "Perawatan/Perbaikan Rumah", "Pajak/PBB/Iuran", "Perabot/Aset Rumah"],
+    "Bapak": ["Untuk Kesehatan", "Untuk Penampilan", "Untuk Pekerjaan", "Untuk Pergaulan", "Jajan", "Pengeluaran Lainnya"],
+    "Ibu": ["Untuk Kesehatan", "Untuk Penampilan", "Untuk Pekerjaan", "Untuk Pergaulan", "Jajan", "Pengeluaran Lainnya"],
+    "Anak-1": ["Untuk Karir", "Sekolah / Kuliah", "Les", "Kesehatan", "Keluarganya", "Jajan", "Lainnya"],
+    "Anak-2": ["Untuk Karir", "Sekolah / Kuliah", "Les", "Kesehatan", "Keluarganya", "Jajan", "Lainnya"],
+    "Anak-3": ["Sekolah", "Les", "Jajan", "Peralatan Sekolah", "Perawatan Tubuh & Wajah", "Baju", "Aksesoris", "Lainnya"],
+    "Anak-4": ["Sekolah", "Les", "Jajan", "Peralatan Sekolah", "Perawatan Tubuh & Wajah", "Baju", "Aksesoris", "Lainnya"],
+    "Rumah Utama": ["Listrik/Air/Internet", "Perawatan/Perbaikan Rumah", "Pajak/PBB/Iuran", "Perabot/Aset Rumah"],
+    "Rumah Kedua": ["Listrik/Air/Internet", "Perawatan/Perbaikan Rumah", "Pajak/PBB/Iuran", "Perabot/Aset Rumah"],
     "Mobil": ["BBM", "Servis/Ganti Oli", "Pajak/STNK/Asuransi", "Parkir/Tol/Cuci"],
     "Motor": ["BBM", "Servis/Ganti Oli", "Pajak/STNK/Asuransi", "Parkir/Cuci"],
     "Transportasi Lainnya": ["Ojol/Taksi", "Bus/Kereta/Tiket", "Ongkos Kirim"],
     "Belanja Dapur": ["Sembako/Beras/Minyak", "Lauk/Sayur/Buah", "Gas/Air Galon", "Kebutuhan Rumah Tangga"]
   },
   masuk: {
-    "Papa": ["Dari Gaji", "Dari Usaha", "Teken Kuasa", "Bantuan Anak", "Bantuan Keluarga"],
-    "Mama": ["Dari Gaji", "Dari Usaha", "Teken Kuasa", "Bantuan Anak", "Bantuan Keluarga"]
+    "Bapak": ["Dari Gaji", "Dari Usaha", "Pinjaman", "Bantuan Anak", "Bantuan Keluarga", "Pemasukan Lainnya"],
+    "Ibu": ["Dari Gaji", "Dari Usaha", "Pinjaman", "Bantuan Anak", "Bantuan Keluarga", "Pemasukan Lainnya"]
   }
 };
 
@@ -24,21 +24,25 @@ window.POS_AKUNTANSI_PRIBADI = [
   "Beban Konsumsi & Dapur", "Beban Pendidikan Anak", "Beban Kesehatan Keluarga",
   "Beban Utilitas & Pemeliharaan Rumah", "Beban Transportasi & Kendaraan",
   "Beban Pribadi, Penampilan & Sosial", "Bantuan Keluarga / Prive",
-  "Aset Tetap / Peralatan (Neraca)", "Pendapatan Pribadi & Keluarga"
+  "Aset Tetap / Peralatan (Neraca)", "Pendapatan Pribadi & Keluarga", "Pinjaman / Kewajiban"
 ];
 
 window.tebakPosAkuntansiPribadi = function (tipe, kat, sub) {
-  if (tipe === "masuk") return "Pendapatan Pribadi & Keluarga";
   const k = (kat || "").toLowerCase(), s = (sub || "").toLowerCase();
+  if (s.includes("pinjaman")) return "Pinjaman / Kewajiban";
+  if (tipe === "masuk") return "Pendapatan Pribadi & Keluarga";
   if (s.includes("aset") || s.includes("perabot")) return "Aset Tetap / Peralatan (Neraca)";
   if (k.includes("dapur") || s.includes("jajan")) return "Beban Konsumsi & Dapur";
-  if (s.includes("sekolah") || s.includes("les")) return "Beban Pendidikan Anak";
+  if (s.includes("sekolah") || s.includes("les") || s.includes("kuliah")) return "Beban Pendidikan Anak";
   if (s.includes("kesehatan")) return "Beban Kesehatan Keluarga";
   if (k.includes("rumah")) return "Beban Utilitas & Pemeliharaan Rumah";
   if (k.includes("mobil") || k.includes("motor") || k.includes("transportasi")) return "Beban Transportasi & Kendaraan";
-  if (k === "frydo" || k === "win" || s.includes("keluarganya")) return "Bantuan Keluarga / Prive";
+  if (s.includes("keluarganya")) return "Bantuan Keluarga / Prive";
   return "Beban Pribadi, Penampilan & Sosial";
 };
+
+
+
 /* pribadi.js Bagian 2 - Panel Input Pribadi di index.html */
 (function () {
   let tipePribadi = "keluar", katAktif = "", subAktif = "", modePribadi = true;
