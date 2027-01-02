@@ -239,36 +239,68 @@
     }, 450);
   }
 
-  window.koreksiById = function (id) {
+    window.koreksiById = function (id) {
     const tx = getTxList().find(x => String(x.id || x.ID) === String(id));
     if (!tx) return;
+
     const tgl = normDate(tx.tanggal || tx.Tanggal) || todayWIB();
-    setInputSmart(document.getElementById("tglTransaksi"), tgl);
-    setInputSmart(document.getElementById("entitasSelect"), tx.entitas || "Pribadi");
-    const jenisEl = document.getElementById("revJenis") || document.getElementById("jenisTransaksi");
+    setInputSmart(document.getElementById("inpTanggal"), tgl);
+    setInputSmart(document.getElementById("inpEntitas"), tx.entitas || "Pribadi");
+    if (typeof onGantiEntitas === "function") onGantiEntitas();
+
+    const jenisEl = document.getElementById("revJenis");
     if (jenisEl) {
-      const isOut = /keluar/i.test(String(tx.jenis));
-      for (const opt of jenisEl.options) {
-        if (isOut && /keluar/i.test(opt.value + opt.text)) { setInputSmart(jenisEl, opt.value); break; }
-        if (!isOut && /masuk/i.test(opt.value + opt.text)) { setInputSmart(jenisEl, opt.value); break; }
-      }
+      const j = String(tx.jenis || "");
+      jenisEl.value = /masuk/i.test(j) ? "Pemasukan" : (/transfer/i.test(j) ? "Transfer" : "Pengeluaran");
+      if (typeof updateKategoriOpsi === "function") updateKategoriOpsi();
     }
+
     setInputSmart(document.getElementById("revKategori"), tx.kategori || "");
+    setInputSmart(document.getElementById("revProduk"), tx.produk || "");
+    setInputSmart(document.getElementById("revQty"), tx.qty || 1);
     setInputSmart(document.getElementById("revNominal"), tx.nominal || 0);
-    setInputSmart(document.getElementById("revKet"), tx.keterangan || "");
+    setInputSmart(document.getElementById("revKeterangan"), tx.keterangan || "");
     setInputSmart(document.getElementById("revMentah"), tx.keterangan || "");
-    window.editingTxId = tx.id || tx.ID;
+    setInputSmart(document.getElementById("revKonsumen"), tx.konsumen || "");
+    setInputSmart(document.getElementById("revWaKonsumen"), tx.wa_konsumen || "");
+    setInputSmart(document.getElementById("revDriver"), tx.driver || "");
+    setInputSmart(document.getElementById("revWaDriver"), tx.wa_driver || "");
+
+    if (typeof window.sinkronHapusAtauKoreksiTx === "function") {
+      window.sinkronHapusAtauKoreksiTx(id);
+    } else {
+      saveTxList(getTxList().filter(x => String(x.id || x.ID) !== String(id)));
+      const url = getGasUrl();
+      if (url) fetch(url, { method: "POST", body: JSON.stringify({ action: "delete", id: id }) }).catch(() => {});
+    }
+
+    renderFilterRiwayat();
     const panel = document.getElementById("panelKoreksi") || document.getElementById("revNominal");
     if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   window.hapusById = function (id) {
-    if (!confirm("Hapus transaksi ini?")) return;
-    saveTxList(getTxList().filter(x => String(x.id || x.ID) !== String(id)));
+    const tx = getTxList().find(x => String(x.id || x.ID) === String(id));
+    if (!tx) return;
+    if (!confirm("Hapus permanen transaksi: " + (tx.keterangan || tx.Keterangan || "") + "?")) return;
+
+    if (typeof window.sinkronHapusAtauKoreksiTx === "function") {
+      window.sinkronHapusAtauKoreksiTx(id);
+    } else {
+      saveTxList(getTxList().filter(x => String(x.id || x.ID) !== String(id)));
+      try {
+        const cloud = JSON.parse(localStorage.getItem("sirgayo_cloud_transaksi") || "[]");
+        if (Array.isArray(cloud)) {
+          localStorage.setItem("sirgayo_cloud_transaksi", JSON.stringify(cloud.filter(c => String(c.id || c.ID || "") !== String(id))));
+        }
+      } catch (e) {}
+      const url = getGasUrl();
+      if (url) fetch(url, { method: "POST", body: JSON.stringify({ action: "delete", id: id }) }).catch(() => {});
+    }
+
     renderFilterRiwayat();
-    const url = getGasUrl();
-    if (url) fetch(url, { method: "POST", body: JSON.stringify({ action: "delete", id: id }) }).catch(() => {});
   };
+
 
   setInterval(syncNominalFields, 400);
 
