@@ -873,6 +873,31 @@ document.addEventListener("DOMContentLoaded", function() {
   setInterval(hitungRingkasanKas, 2500);
 });
 
+window.sinkronHapusAtauKoreksiTx = function (idTx, indexFallback) {
+  if (idTx) {
+    dbTx = dbTx.filter(t => String(t.id || t.ID || "") !== String(idTx));
+  } else if (typeof indexFallback === "number" && indexFallback >= 0) {
+    dbTx.splice(indexFallback, 1);
+  }
+  localStorage.setItem("sg_pribadi_tx", JSON.stringify(dbTx));
+
+  try {
+    const cloud = JSON.parse(localStorage.getItem("sirgayo_cloud_transaksi") || "[]");
+    if (Array.isArray(cloud) && idTx) {
+      localStorage.setItem("sirgayo_cloud_transaksi", JSON.stringify(cloud.filter(c => String(c.id || c.ID || "") !== String(idTx))));
+    }
+  } catch (e) {}
+
+  if (gasUrl && idTx) {
+    fetch(gasUrl, {
+      method: "POST",
+      body: JSON.stringify({ action: "delete", id: idTx })
+    }).catch(() => {});
+  }
+
+  renderRiwayat();
+  hitungRingkasanKas();
+};
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -882,8 +907,6 @@ document.addEventListener("DOMContentLoaded", function() {
   <script src="patch.js"></script>
   <script src="pribadi.js"></script>
   <script src="koreksi.js"></script>
-  <script src="riwayat.js"></script>
-
 
   <script src="setup-mitra.js"></script>
   <script src="./akses.js"></script>
