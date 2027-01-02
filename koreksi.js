@@ -88,19 +88,23 @@
     const idTx = item.id || item.ID || "";
     const urlGas = (localStorage.getItem("sg_pribadi_url") || localStorage.getItem("gasUrl") || "").trim();
 
-    naikkanKeFormInput(item);
-    paket.daftar.splice(idx, 1);
-    localStorage.setItem(paket.kunci, JSON.stringify(paket.daftar));
-    try {
-      const cloud = JSON.parse(localStorage.getItem("sirgayo_cloud_transaksi") || "[]");
-      if (Array.isArray(cloud) && idTx) {
-        localStorage.setItem("sirgayo_cloud_transaksi", JSON.stringify(cloud.filter(c => String(c.id || c.ID || "") !== String(idTx))));
-      }
-    } catch (e) {}
-    if (urlGas && idTx) fetch(urlGas, { method: "POST", body: JSON.stringify({ action: "delete", id: idTx }) }).catch(() => {});
-    if (typeof renderRiwayat === "function") renderRiwayat();
-    if (typeof hitungRingkasanKas === "function") hitungRingkasanKas();
-  };
+       naikkanKeFormInput(item);
+    if (typeof window.sinkronHapusAtauKoreksiTx === "function") {
+      window.sinkronHapusAtauKoreksiTx(idTx, idx);
+    } else {
+      paket.daftar.splice(idx, 1);
+      localStorage.setItem(paket.kunci, JSON.stringify(paket.daftar));
+      try {
+        const cloud = JSON.parse(localStorage.getItem("sirgayo_cloud_transaksi") || "[]");
+        if (Array.isArray(cloud) && idTx) {
+          localStorage.setItem("sirgayo_cloud_transaksi", JSON.stringify(cloud.filter(c => String(c.id || c.ID || "") !== String(idTx))));
+        }
+      } catch (e) {}
+      if (urlGas && idTx) fetch(urlGas, { method: "POST", body: JSON.stringify({ action: "delete", id: idTx }) }).catch(() => {});
+      if (typeof renderRiwayat === "function") renderRiwayat();
+      if (typeof hitungRingkasanKas === "function") hitungRingkasanKas();
+    }
+
 
   
   setInterval(() => {
