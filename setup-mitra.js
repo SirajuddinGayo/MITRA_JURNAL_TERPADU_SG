@@ -147,7 +147,7 @@ window.MITRA_CFG = {
     }
   }
 
-  window.bukaSetupMitra = function () {
+   window.bukaSetupMitra = function () {
     const lama = document.getElementById("modalSetupMitra");
     if (lama) lama.remove();
     const cfg = M.get();
@@ -157,23 +157,19 @@ window.MITRA_CFG = {
     ov.id = "modalSetupMitra";
     ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:99998;display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto;font-family:system-ui,sans-serif;";
     ov.innerHTML = `<div style="background:#fff;border-radius:16px;padding:18px;width:100%;max-width:440px;box-shadow:0 20px 40px rgba(0,0,0,.3);">
-      <h3 style="margin:0 0 6px;color:#0f766e;font-size:16px;">⚙️ Pengaturan Aplikasi Mitra</h3>
-      <p style="margin:0 0 12px;font-size:12px;color:#475569;">Atur nama bisnis, koneksi Google Drive/Sheets mitra, dan unit usaha.</p>
-      <div style="margin-bottom:10px;">
-        <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">1. Nama Bisnis Mitra</label>
-        <input type="text" id="mNamaBisnis" value="${cfg.namaBisnis}" placeholder="Contoh: Berkah Jaya Group" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;">
-      </div>
-      <div style="margin-bottom:10px;">
-        <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">2. URL Web App Google Apps Script Mitra</label>
-        <input type="text" id="mGasUrl" value="${cfg.gasUrl}" placeholder="https://google.com" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;">
-      </div>
+      <h3 style="margin:0 0 6px;color:#0f766e;font-size:16px;">⚙️ Pengaturan Unit Usaha & Cloud</h3>
+      <p style="margin:0 0 12px;font-size:12px;color:#475569;">Atur daftar unit usaha, proyek, dan koneksi Google Drive/Sheets.</p>
       <div style="margin-bottom:12px;">
-        <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">3. Daftar Unit Usaha & Proyek</label>
+        <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">1. Daftar Unit Usaha & Proyek</label>
         <div id="mUnitList" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
         <div style="display:flex;gap:6px;">
           <input type="text" id="mUnitBaru" placeholder="Tambah unit (mis. Usaha-3)" style="flex:1;padding:8px;border:1px solid #94a3b8;border-radius:8px;font-size:12px;">
           <button type="button" id="mBtnAddUnit" style="padding:8px 12px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">+ Tambah</button>
         </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px;">2. URL Web App Google Apps Script (Opsional Cloud)</label>
+        <input type="text" id="mGasUrl" value="${cfg.gasUrl}" placeholder="Tempel URL Web App /exec di sini..." style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #94a3b8;border-radius:8px;font-size:13px;">
       </div>
       <div style="display:flex;gap:8px;">
         <button type="button" id="mBtnSimpan" style="flex:1;padding:10px;background:#0f766e;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">💾 Simpan Pengaturan</button>
@@ -198,8 +194,9 @@ window.MITRA_CFG = {
       inp.value = "";
     };
     document.getElementById("mBtnSimpan").onclick = () => {
+      const curCfg = M.get();
       const baru = {
-        namaBisnis: document.getElementById("mNamaBisnis").value.trim(),
+        namaBisnis: curCfg.namaBisnis || localStorage.getItem("mitra_nama_bisnis") || "",
         gasUrl: document.getElementById("mGasUrl").value.trim(),
         units: tempUnits.length ? tempUnits : ["Usaha-1", "Proyek", "Pribadi"]
       };
@@ -209,7 +206,7 @@ window.MITRA_CFG = {
       M.terapkanUI();
       bangunUnitDinamis();
       if (baru.gasUrl && typeof tarikMasterData === "function") tarikMasterData();
-      alert("✅ Pengaturan Mitra berhasil disimpan!");
+      alert("✅ Pengaturan Unit Usaha berhasil disimpan!");
     };
     document.getElementById("mBtnTutup").onclick = () => ov.remove();
   };
